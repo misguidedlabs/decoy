@@ -4,8 +4,9 @@
  * with what it leaves out of the baseline added back:
  *
  * - A test file that fails to load counts as a failing baseline test.
- *   Stryker's runner collects tests only, so such a file contributed nothing
- *   and the baseline read as passing without it (found on pyra).
+ *   Stryker's runner collects tests only: beside a failing test such a file
+ *   contributes nothing, and alone it is an error that names no file
+ *   (found on pyra, where the baseline read as passing without it).
  * - Skipped tests are counted.
  * - Coverage of nothing is coverage, not coverage analysis turned off.
  */
@@ -126,6 +127,18 @@ export function withLoadFailures(
 	result: DryRunResult,
 	runner: TestRunner,
 ): DryRunResult {
+	if (result.status === DryRunStatus.Error) {
+		// Where no test failed, Stryker reports a file that did not load as an
+		// error of its own, with only the text. Vitest still says which files
+		// they were, and a failing baseline names them where an error cannot.
+		const failed = filesThatDidNotLoad(runner);
+		return failed.length === 0
+			? result
+			: {
+					status: DryRunStatus.Complete,
+					tests: [...failed, ...skippedTests(runner)],
+				};
+	}
 	if (result.status !== DryRunStatus.Complete) return result;
 	const added = [...filesThatDidNotLoad(runner), ...skippedTests(runner)];
 	const coverage =
