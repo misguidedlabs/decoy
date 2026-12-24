@@ -6,8 +6,8 @@ export default defineConfig([
 			index: "src/index.ts",
 			cli: "src/cli/index.ts",
 			vitest: "src/reporters/vitest.ts",
-			// `variant check` runs Stryker in a process of its own, and Stryker
-			// loads variant's plugins by path; all are found beside the CLI. A
+			// `decoy check` runs Stryker in a process of its own, and Stryker
+			// loads decoy's plugins by path; all are found beside the CLI. A
 			// runner's plugin is a module of its own: Stryker loads every plugin
 			// module in each worker, and a Jest package has no Vitest to load.
 			"stryker-host": "src/adapters/mutation/stryker-host.ts",

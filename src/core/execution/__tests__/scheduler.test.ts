@@ -193,7 +193,7 @@ describe("priorityFromConfig", () => {
 	) {
 		return {
 			strategy: "adaptive" as const,
-			cache: { mode: "content" as const, directory: ".variant/cache" },
+			cache: { mode: "content" as const, directory: ".decoy/cache" },
 			tasks,
 			...(policy !== undefined ? { scheduler: { policy } } : {}),
 		};

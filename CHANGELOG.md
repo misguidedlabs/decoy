@@ -1,18 +1,48 @@
 # Changelog
 
-All notable changes to variant are documented in this file.
+All notable changes to decoy are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Versions here are the `@blzsky/variant` package, which started at 0.1.0 when the project
-was renamed to variant. Everything published before that — `antiscaler` 0.1.0
-through 1.1.1, then `linkctl` 2.0.0 — is in
-[CHANGELOG-archive.md](./CHANGELOG-archive.md). The two series reuse the same
-numbers, so they are kept apart rather than interleaved: git tags for this
-series are `variant@x.y.z`, and the archived series keeps its bare `vx.y.z` tags.
+This is one series of versions under two package names. It started at 0.1.0 as
+`@blzsky/variant`, when the project was renamed to variant, and continues as
+`@msgd/decoy` since the rename to decoy; the numbering did not start over the
+second time. Entries are kept as they were written, so everything below the
+rename says `variant`. Git tags carry the name a release was published under:
+`variant@x.y.z` for `@blzsky/variant`, whose last release is 0.3.0-canary.1,
+and `decoy@x.y.z` for `@msgd/decoy`.
+
+Everything published before 0.1.0 — `antiscaler` 0.1.0 through 1.1.1, then
+`linkctl` 2.0.0 — is in [CHANGELOG-archive.md](./CHANGELOG-archive.md). That
+series reuses the same numbers, so it is kept apart rather than interleaved,
+and keeps its bare `vx.y.z` tags.
 
 ## [Unreleased]
+
+### Changed
+
+- **The project is renamed from variant to decoy, and the package from
+  `@blzsky/variant` to `@msgd/decoy`.** The unscoped `decoy` on npm is an
+  unrelated package, so `npx decoy` is not this one: use `npx @msgd/decoy`.
+  Nothing answers to the old name, on any surface:
+  - The package and its imports: `@msgd/decoy` and `@msgd/decoy/vitest`.
+    `@blzsky/variant` keeps the releases it has, the last of them
+    0.3.0-canary.1; none is republished as `@msgd/decoy`.
+  - The binary is `decoy`.
+  - The config file is `decoy.config.ts` (or `.js`, `.mjs`, `.json`). A
+    `variant.config.*` is not read.
+  - State lives in `.decoy/`. An existing `.variant/` is not read, so the
+    cache starts cold and the prediction history starts over; delete it, and
+    ignore `.decoy/` in its place.
+  - The environment variables are `DECOY_SHADOW` and `DECOY_BASE`.
+  - The exports are `DecoyConfig`, `ResolvedDecoyConfig`, `DecoyError`,
+    `decoyReporter` and `decoyReporters`.
+  - The adapter's line in a test run starts `decoy:`, and the first line of
+    the `pr report` markdown is `## Decoy PR Report`.
+  - `init` writes `.github/workflows/decoy.yml`. A repository set up under the
+    old name keeps its `variant.yml`, its `@blzsky/variant` dependency and the
+    import in its test config until they are replaced by hand.
 
 ## [0.3.0-canary.2] - 2026-10-16
 
@@ -670,10 +700,10 @@ ship in minor releases and are recorded here.
 - The `echoQuoted` smoke task and the stale phase-gate comments in the dogfood
   config. Quoted-argv parsing is covered by the executor's unit tests.
 
-[Unreleased]: https://github.com/saintparish4/variant/compare/variant@0.3.0-canary.2...HEAD
-[0.3.0-canary.2]: https://github.com/saintparish4/variant/compare/variant@0.3.0-canary.1...variant@0.3.0-canary.2
-[0.3.0-canary.1]: https://github.com/saintparish4/variant/compare/variant@0.3.0-canary.0...variant@0.3.0-canary.1
-[0.3.0-canary.0]: https://github.com/saintparish4/variant/compare/variant@0.2.1...variant@0.3.0-canary.0
-[0.2.1]: https://github.com/saintparish4/variant/compare/variant@0.2.0...variant@0.2.1
-[0.2.0]: https://github.com/saintparish4/variant/compare/variant@0.1.0...variant@0.2.0
-[0.1.0]: https://github.com/saintparish4/variant/releases/tag/variant@0.1.0
+[Unreleased]: https://github.com/misguidedlabs/decoy/compare/variant@0.3.0-canary.2...HEAD
+[0.3.0-canary.2]: https://github.com/misguidedlabs/decoy/compare/variant@0.3.0-canary.1...variant@0.3.0-canary.2
+[0.3.0-canary.1]: https://github.com/misguidedlabs/decoy/compare/variant@0.3.0-canary.0...variant@0.3.0-canary.1
+[0.3.0-canary.0]: https://github.com/misguidedlabs/decoy/compare/variant@0.2.1...variant@0.3.0-canary.0
+[0.2.1]: https://github.com/misguidedlabs/decoy/compare/variant@0.2.0...variant@0.2.1
+[0.2.0]: https://github.com/misguidedlabs/decoy/compare/variant@0.1.0...variant@0.2.0
+[0.1.0]: https://github.com/misguidedlabs/decoy/releases/tag/variant@0.1.0

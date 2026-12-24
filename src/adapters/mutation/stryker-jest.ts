@@ -18,7 +18,7 @@
  * - Coverage of nothing is coverage: with no mutated code run, Stryker read
  *   the empty result as coverage analysis turned off.
  * - A test file that fails to load counts as a failing baseline test.
- *   Stryker reports it as an error of its own, which read as variant failing
+ *   Stryker reports it as an error of its own, which read as decoy failing
  *   rather than as the tests failing.
  * - A config that runs several projects, or looks for tests outside the
  *   package, is refused before any test runs.
@@ -378,7 +378,7 @@ export function withLoadFailures(
 		const name = `${toPosix(path.relative(cwd, suite.testFilePath))}${LOAD_FAILURE_SUFFIX}`;
 		return [
 			{
-				id: `${name}#variant-load`,
+				id: `${name}#decoy-load`,
 				name,
 				status: TestStatus.Failed,
 				failureMessage:
@@ -432,13 +432,13 @@ export function filesToRun(
 /**
  * Where the baseline leaves each test's files for the other workers: a
  * mutant can run in any of them, and only one ran the baseline. It is inside
- * the run's Jest cache directory, which variant sets and removes with the
+ * the run's Jest cache directory, which decoy sets and removes with the
  * run.
  */
 function testFilesPath(config: JestConfig | undefined): string | undefined {
 	const directory = config?.["cacheDirectory"];
 	return typeof directory === "string"
-		? path.join(directory, "variant-test-files.json")
+		? path.join(directory, "decoy-test-files.json")
 		: undefined;
 }
 
@@ -567,5 +567,5 @@ function createJestRunner(injector: Injector<PluginContext>): TestRunner {
 createJestRunner.inject = tokens(commonTokens.injector);
 
 export const strykerPlugins = [
-	declareFactoryPlugin(PluginKind.TestRunner, "variant-jest", createJestRunner),
+	declareFactoryPlugin(PluginKind.TestRunner, "decoy-jest", createJestRunner),
 ];

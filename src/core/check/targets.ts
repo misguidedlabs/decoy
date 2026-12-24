@@ -1,6 +1,6 @@
 /**
  * @module
- * Which changed files `variant check` mutates, and why each other one is
+ * Which changed files `decoy check` mutates, and why each other one is
  * left out. Pure: the git reads happen in `run.ts`.
  */
 

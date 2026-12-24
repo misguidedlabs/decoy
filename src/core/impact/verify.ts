@@ -1,7 +1,7 @@
 /**
  * @module
- * `variant impact verify` — the other half of shadow mode. `predict.ts` records
- * what variant thought; this reads what actually happened and diffs the two.
+ * `decoy impact verify` — the other half of shadow mode. `predict.ts` records
+ * what decoy thought; this reads what actually happened and diffs the two.
  *
  * A failing test the prediction did not select is a **false skip**: had
  * skipping been enabled, that failure would have been missed. That number, over
@@ -85,7 +85,7 @@ function escapes(relative: string): boolean {
 /**
  * Normalizes a runner-reported path to the form predictions are keyed by.
  *
- * The runner and variant can name the same workspace by different paths: on
+ * The runner and decoy can name the same workspace by different paths: on
  * macOS getcwd() answers /private/var/... while os.tmpdir() answers /var/....
  * A path that seems to leave the workspace is retried with symlinks resolved;
  * compared lexically, every failure there would be counted as a false skip.
@@ -227,7 +227,7 @@ function selectPrediction(
 
 /**
  * A report that cannot be read is the same mistake as one that cannot be
- * parsed: a path from the user, not a fault in variant.
+ * parsed: a path from the user, not a fault in decoy.
  */
 async function readReport(cwd: string, reportPath: string): Promise<string> {
 	try {

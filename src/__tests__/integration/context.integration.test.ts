@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 const tmpDirs: string[] = [];
 function makeTmpDir(): string {
-	const dir = mkdtempSync(path.join(tmpdir(), "variant-ctx-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-ctx-"));
 	tmpDirs.push(dir);
 	return dir;
 }
@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 function writeMinimalConfig(dir: string, config: object = {}): void {
-	writeFileSync(path.join(dir, "variant.config.json"), JSON.stringify(config));
+	writeFileSync(path.join(dir, "decoy.config.json"), JSON.stringify(config));
 }
 
 describe("createContext", () => {

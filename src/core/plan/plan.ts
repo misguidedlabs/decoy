@@ -5,7 +5,7 @@
  * where the plan is wider than the import graph and why; and which parts of
  * the change nothing in the plan verifies.
  *
- * Built from the same analysis as `impact`, and planning only: variant runs
+ * Built from the same analysis as `impact`, and planning only: decoy runs
  * none of it here, and records no prediction.
  */
 
@@ -267,7 +267,7 @@ function riskOf(
 		return { risk: "medium", reason: "its exports changed" };
 	}
 	if (change.classification === "unanalyzed") {
-		return { risk: "medium", reason: "not a file variant can read" };
+		return { risk: "medium", reason: "not a file decoy can read" };
 	}
 	// How far a body change goes is the one thing the graph knows about its
 	// consequence. Across a package boundary is a yes or no, with no
@@ -413,8 +413,8 @@ export function assemblePlan(inputs: PlanInputs): VerificationPlan {
 				),
 				usedBy: [...direct].sort(),
 				reason: isJavaScriptTestFile(impact.filePath)
-					? "a changed test in JavaScript, which variant does not index: run it yourself"
-					: "no test reaches it: it is untested, or used in a way variant cannot follow",
+					? "a changed test in JavaScript, which decoy does not index: run it yourself"
+					: "no test reaches it: it is untested, or used in a way decoy cannot follow",
 			};
 		});
 
@@ -461,7 +461,7 @@ async function findRunnerRoots(cwd: string): Promise<RunnerRoot[]> {
 		{
 			cwd,
 			onlyFiles: true,
-			ignore: ["**/node_modules/**", "**/dist/**", ".git/**", ".variant/**"],
+			ignore: ["**/node_modules/**", "**/dist/**", ".git/**", ".decoy/**"],
 		},
 	);
 	const roots: RunnerRoot[] = [];

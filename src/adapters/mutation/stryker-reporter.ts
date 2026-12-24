@@ -1,7 +1,7 @@
 /**
  * @module
- * variant's Stryker reporter, loaded by path in Stryker's main process. It
- * forwards what happens, as it happens, to the `variant check` process over
+ * decoy's Stryker reporter, loaded by path in Stryker's main process. It
+ * forwards what happens, as it happens, to the `decoy check` process over
  * IPC. Streaming is what lets a run stopped at the limit or the budget keep
  * every result it already has.
  *
@@ -24,7 +24,7 @@ function send(message: HostMessage): void {
 	process.send?.(message);
 }
 
-class VariantReporter implements Reporter {
+class DecoyReporter implements Reporter {
 	onDryRunCompleted(event: DryRunCompletedEvent): void {
 		const result = event.result;
 		send({
@@ -74,5 +74,5 @@ class VariantReporter implements Reporter {
 }
 
 export const strykerPlugins = [
-	declareClassPlugin(PluginKind.Reporter, "variant", VariantReporter),
+	declareClassPlugin(PluginKind.Reporter, "decoy", DecoyReporter),
 ];

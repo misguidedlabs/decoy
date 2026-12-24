@@ -1,6 +1,6 @@
 /**
  * @module
- * What the Stryker host process and `variant check` say to each other over
+ * What the Stryker host process and `decoy check` say to each other over
  * IPC. Shapes stay close to Stryker's own; `stryker.ts` turns them into the
  * core port's.
  */
@@ -15,7 +15,7 @@ export interface HostRequest {
 	tempDirName: string;
 	/** An empty config, so a Stryker config in the project is never merged in. */
 	configFile: string;
-	/** Absolute paths of variant's plugin modules: the reporter and this runner's. */
+	/** Absolute paths of decoy's plugin modules: the reporter and this runner's. */
 	plugins: string[];
 }
 
@@ -64,9 +64,9 @@ export type HostMessage =
 /**
  * Begins the error a plugin throws for a setup check does not run. Stryker
  * passes a worker's error on with its message intact, and a worker has no
- * channel of its own to variant.
+ * channel of its own to decoy.
  */
-export const UNSUPPORTED = "variant check cannot run these tests: ";
+export const UNSUPPORTED = "decoy check cannot run these tests: ";
 
 /**
  * Appended to a test file's name when the runner adds it as a failed test
@@ -76,7 +76,7 @@ export const UNSUPPORTED = "variant check cannot run these tests: ";
 export const LOAD_FAILURE_SUFFIX = " (did not load)";
 
 /**
- * Stryker's mutator groups `variant check` turns off: everything but
+ * Stryker's mutator groups `decoy check` turns off: everything but
  * comparisons, boolean conditions and arithmetic. The names are matched
  * exactly against `allMutators` in `@stryker-mutator/instrumenter` 10.0.0.
  */

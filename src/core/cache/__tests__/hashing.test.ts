@@ -8,7 +8,7 @@ import { hashTaskInputs } from "../hashing.js";
 const tmpDirs: string[] = [];
 
 function makeTmpDir(): string {
-	const dir = mkdtempSync(join(tmpdir(), "variant-hash-"));
+	const dir = mkdtempSync(join(tmpdir(), "decoy-hash-"));
 	tmpDirs.push(dir);
 	return dir;
 }

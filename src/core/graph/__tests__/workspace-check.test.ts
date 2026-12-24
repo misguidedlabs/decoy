@@ -457,7 +457,7 @@ describe("workspaceBlindSpots", () => {
 			]),
 		});
 		expect(notes).toEqual([
-			"1 dependency declared with a local protocol is not a workspace package variant found (@org/ui); imports of it count as external, so a change to it reaches no importer",
+			"1 dependency declared with a local protocol is not a workspace package decoy found (@org/ui); imports of it count as external, so a change to it reaches no importer",
 		]);
 	});
 
@@ -482,7 +482,7 @@ describe("workspaceBlindSpots", () => {
 			]),
 		});
 		expect(notes).toEqual([
-			"3 bare import names are neither workspace packages nor declared dependencies (@/lib, left-pad, zx); if one is a workspace package variant did not find, or a tsconfig alias it did not read, a change behind it reaches no test",
+			"3 bare import names are neither workspace packages nor declared dependencies (@/lib, left-pad, zx); if one is a workspace package decoy did not find, or a tsconfig alias it did not read, a change behind it reaches no test",
 		]);
 	});
 

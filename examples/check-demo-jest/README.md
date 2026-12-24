@@ -1,4 +1,4 @@
-# `variant check` demo, with Jest
+# `decoy check` demo, with Jest
 
 The example from the README, tested with Jest ([`check-demo`](../check-demo) is
 the Vitest one): a discount rule whose tests pass, and miss its boundary. It
@@ -7,13 +7,13 @@ takes about a minute, most of it installing.
 ```bash
 cp -r examples/check-demo-jest /tmp/check-demo-jest && cd /tmp/check-demo-jest
 npm install
-npm install -D @blzsky/variant@canary
+npm install -D @msgd/decoy@canary
 
 git init -q
 git add .gitignore package.json babel.config.js && git commit -qm "project setup"
 git add src                              # the change you are about to commit
 
-npx @blzsky/variant check
+npx @msgd/decoy check
 ```
 
 It reports one mutation the tests did not notice:
@@ -45,4 +45,4 @@ That is evidence these tests check these lines, not proof the change is correct.
 Your working tree is as you left it: `git status` shows the staged files and the
 unstaged test, nothing else.
 
-variant's own test suite runs this demo (`src/__tests__/integration/check.integration.test.ts`).
+decoy's own test suite runs this demo (`src/__tests__/integration/check.integration.test.ts`).

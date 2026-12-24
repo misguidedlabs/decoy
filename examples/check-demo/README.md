@@ -1,4 +1,4 @@
-# `variant check` demo
+# `decoy check` demo
 
 The example from the README: a discount rule whose tests pass, and miss its
 boundary. It takes about a minute, most of it installing.
@@ -6,13 +6,13 @@ boundary. It takes about a minute, most of it installing.
 ```bash
 cp -r examples/check-demo /tmp/check-demo && cd /tmp/check-demo
 npm install
-npm install -D @blzsky/variant@canary
+npm install -D @msgd/decoy@canary
 
 git init -q
 git add .gitignore package.json vitest.config.ts && git commit -qm "project setup"
 git add src                              # the change you are about to commit
 
-npx @blzsky/variant check
+npx @msgd/decoy check
 ```
 
 It reports one mutation the tests did not notice:
@@ -44,4 +44,4 @@ That is evidence these tests check these lines, not proof the change is correct.
 Your working tree is as you left it: `git status` shows the staged files and the
 unstaged test, nothing else.
 
-variant's own test suite runs this demo (`src/__tests__/e2e/check.e2e.test.ts`).
+decoy's own test suite runs this demo (`src/__tests__/e2e/check.e2e.test.ts`).

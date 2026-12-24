@@ -43,7 +43,7 @@ const SEQUENCE_BUDGET_MS = 120_000;
 
 const tmpDirs: string[] = [];
 function makeTmpDir(): string {
-	const dir = mkdtempSync(path.join(tmpdir(), "variant-symgraph-inval-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-symgraph-inval-"));
 	tmpDirs.push(dir);
 	return dir;
 }

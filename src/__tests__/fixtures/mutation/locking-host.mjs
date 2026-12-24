@@ -1,6 +1,6 @@
 // A Stryker host whose run leaves a directory the cleanup cannot remove, as
 // a sandbox Windows still holds after its processes were killed. It reports a
-// finished run and stays alive, as the real host does, to be ended by variant.
+// finished run and stays alive, as the real host does, to be ended by decoy.
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 

@@ -1,6 +1,6 @@
 /**
  * @module
- * Carries out the changes `plan.ts` proposed. The only place `variant init`
+ * Carries out the changes `plan.ts` proposed. The only place `decoy init`
  * writes a file or runs a command.
  */
 

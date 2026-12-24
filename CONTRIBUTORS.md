@@ -1,6 +1,6 @@
-# Contributing to variant
+# Contributing to decoy
 
-This guide is for working **on** variant. Using it in your own project is covered
+This guide is for working **on** decoy. Using it in your own project is covered
 in [docs/](./docs/getting-started.md). Architecture and code-style rules are in
 full in [CLAUDE.md](./CLAUDE.md); this file is the practical version.
 
@@ -22,8 +22,8 @@ Optional:
 ## Dev setup
 
 ```bash
-git clone https://github.com/saintparish4/variant.git
-cd variant
+git clone https://github.com/misguidedlabs/decoy.git
+cd decoy
 pnpm install
 pnpm build               # required before the CLI or E2E tests can run
 node dist/cli.js --help  # smoke test
@@ -78,13 +78,13 @@ src/
 │   ├── cache/            # hashing.ts (input hashes), store.ts (cache.json), git-diff.ts
 │   ├── config/           # schema.ts (zod, with defaults), loader.ts (jiti)
 │   ├── detection/        # Package manager, runtime and framework detection
-│   ├── doctor/           # The checks behind `variant doctor`
+│   ├── doctor/           # The checks behind `decoy doctor`
 │   ├── execution/        # executor.ts (execa), runner.ts (level-parallel DAG),
 │   │                     # scheduler.ts (event-driven), concurrency.ts (mapLimit)
 │   ├── graph/
 │   │   ├── dag.ts            # TaskGraph: addTask, addDependency, toLevels
 │   │   ├── planner.ts        # buildGraph(): config -> TaskGraph
-│   │   ├── validation.ts     # validateTaskGraph(), behind `variant doctor`
+│   │   ├── validation.ts     # validateTaskGraph(), behind `decoy doctor`
 │   │   ├── package-graph.ts  # Workspace discovery and cross-package tasks
 │   │   ├── import-graph.ts   # File-level import graph over the symbol index
 │   │   ├── import-paths.ts   # The import chain from a file to a changed one
@@ -92,7 +92,7 @@ src/
 │   │   ├── tsconfig-paths.ts   # Resolves tsconfig `paths` aliases
 │   │   ├── workspace-check.ts  # Pure declared-vs-imported dependency audit
 │   │   └── workspace-audit.ts  # Gathers manifests + symbol graph, runs the audit
-│   ├── history/          # impact-log.ts: the .variant/history JSONL files
+│   ├── history/          # impact-log.ts: the .decoy/history JSONL files
 │   ├── impact/           # predict.ts (`impact`), verify.ts (`impact verify`)
 │   ├── insight/          # computeInsights(): stats from results + cache
 │   ├── plan/             # plan.ts: the verification plan (risk, tests and why,
@@ -101,7 +101,7 @@ src/
 │   ├── pr/               # check.ts (classify a PR), report.ts (the plan as JSON / markdown)
 │   ├── progress/         # reporter.ts: the progress port; every renderer is in cli/
 │   ├── provenance/       # Why each task was selected to run
-│   ├── scaffold/         # The template behind `variant init --tasks`
+│   ├── scaffold/         # The template behind `decoy init --tasks`
 │   ├── scope/            # Package sets -> runner predicates
 │   ├── semantic/
 │   │   ├── surface.ts        # Collects a file's exported surface
@@ -111,15 +111,15 @@ src/
 │   │   ├── blast-radius.ts   # Reverse-graph traversal from changed files
 │   │   ├── test-impact.ts    # Which tests a change requires
 │   │   └── verdict.ts        # The build verdict shared by `pr check` and `impact`
-│   ├── setup/            # `variant init`: discover.ts, plan.ts (the changes, as
+│   ├── setup/            # `decoy init`: discover.ts, plan.ts (the changes, as
 │   │                     # values), apply.ts, and the config and workflow edits
 │   ├── vcs/              # git.ts: the git porcelain every capability reads through;
 │   │                     # change-base.ts: the base and pushed commits, detected
-│   └── errors.ts         # VariantError and its subclasses, each with a .code
+│   └── errors.ts         # DecoyError and its subclasses, each with a .code
 │
 ├── reporters/            # The surface inside a user's test run
 │   ├── shadow.ts         # Predict beside the run, reconcile after it; no runner types
-│   └── vitest.ts         # `@blzsky/variant/vitest`: Vitest hooks -> shadow.ts
+│   └── vitest.ts         # `@msgd/decoy/vitest`: Vitest hooks -> shadow.ts
 │
 ├── adapters/
 │   ├── types.ts          # Adapter interfaces
@@ -131,18 +131,18 @@ src/
 ```
 
 `tsup` builds three entry points: `dist/index.js` (the library), `dist/cli.js`
-(the `variant` binary) and `dist/vitest.js` (the Vitest adapter, also built as
+(the `decoy` binary) and `dist/vitest.js` (the Vitest adapter, also built as
 `dist/vitest.cjs` for configs loaded with `require`).
 
 The request path for most commands: `cli/context.ts:createContext()` loads the
 config, detects the package manager, runtime and framework, builds the task DAG,
 and computes git-diff scoping. Then `core/execution:runTasksWithDeps()` walks
 the DAG level by level while `core/cache` hashes inputs against
-`.variant/cache/cache.json`.
+`.decoy/cache/cache.json`.
 
 Along the way `core/provenance` records why each task was selected to run: a
 cache miss, affected by the diff, or never cached. The runner attaches that
-record to the `VariantError` a failing task throws, and `cli/render/error.ts`
+record to the `DecoyError` a failing task throws, and `cli/render/error.ts`
 prints it under the failure. It explains *selection*, never *cause*; see
 [troubleshooting](./docs/troubleshooting.md) for the output.
 
@@ -150,12 +150,12 @@ prints it under the failure. It explains *selection*, never *cause*; see
 
 - **Lazy imports.** `src/cli/index.ts` registers every command with a dynamic
   `import()` inside its `action()`, deferring execa, jiti and fast-glob until a
-  command actually runs. That keeps `variant --help` fast, and the benchmark
+  command actually runs. That keeps `decoy --help` fast, and the benchmark
   job fails if its median startup exceeds 200 ms. It is the one sanctioned
   exception to the project's prefer-top-level-imports rule.
 - **DI in the runner.** `runTasksWithDeps` accepts a `TaskExecutor` (defaulting
   to the real `executeTask`), so tests inject a mock and never shell out.
-- **Typed errors.** Every expected failure throws a `VariantError` subclass
+- **Typed errors.** Every expected failure throws a `DecoyError` subclass
   with a machine-readable `.code` and, usually, a `.hint`. The CLI top level
   maps them to exit 1; anything else is exit 2. The codes are listed in the
   [CLI reference](./docs/cli-reference.md#exit-codes-and-errors).
@@ -241,7 +241,7 @@ node scripts/record-demos.mjs
 
 ## Releasing
 
-variant ships as an npm package; there is no server to deploy. Releases are
+decoy ships as an npm package; there is no server to deploy. Releases are
 manual; the only workflows in the repository are `ci.yml` and `benchmark.yml`.
 
 1. Confirm CI is green on `master`.
@@ -249,7 +249,7 @@ manual; the only workflows in the repository are `ci.yml` and `benchmark.yml`.
    [CHANGELOG.md](./CHANGELOG.md) under it.
 3. If the example workflows or `examples/monorepo` pin a version, bump it too.
 4. `pnpm publish`. `prepublishOnly` runs `pnpm test:all && pnpm build` first.
-5. Tag the commit `variant@x.y.z`.
+5. Tag the commit `decoy@x.y.z`.
 
 Only `dist/` is published (`files: ["dist"]`), plus the README, LICENSE and
 `package.json` that npm always includes. The package is ESM-only and exposes
@@ -277,7 +277,7 @@ All commits follow the conventional commit format:
 | `test` | Test additions/changes | `test: add integration tests for pnpm workspace detection` |
 | `docs` | Documentation | `docs: document scheduler policy options in README` |
 | `chore` | Build/tooling changes | `chore: update biome to 2.x` |
-| `types` | Type definition updates | `types: tighten VariantContext packageScopes inference` |
+| `types` | Type definition updates | `types: tighten DecoyContext packageScopes inference` |
 | `ci` | CI/CD changes | `ci: add coverage threshold enforcement to CI workflow` |
 
 **Subject line:** imperative mood, no trailing period, at most 72 characters.

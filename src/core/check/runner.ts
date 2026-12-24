@@ -1,6 +1,6 @@
 /**
  * @module
- * Which runner `variant check` runs the package's tests with, decided before
+ * Which runner `decoy check` runs the package's tests with, decided before
  * Stryker starts: on a package it cannot run, Stryker spent seconds starting
  * up and then said only that no tests ran.
  */
@@ -8,7 +8,7 @@
 import path from "node:path";
 import { CliUsageError } from "../errors.js";
 
-/** The test runners `variant check` drives. */
+/** The test runners `decoy check` drives. */
 export type RunnerKind = "vitest" | "jest";
 
 export const RUNNER_NAMES: Readonly<Record<RunnerKind, string>> = {
@@ -16,7 +16,7 @@ export const RUNNER_NAMES: Readonly<Record<RunnerKind, string>> = {
 	jest: "Jest",
 };
 
-/** What `variant check` runs the tests with. */
+/** What `decoy check` runs the tests with. */
 export interface CheckRunner {
 	kind: RunnerKind;
 	/** The config to run them with, relative to cwd; absent for the runner's own lookup. */
@@ -47,7 +47,7 @@ export function withConfigInside(
 			`--${runner.kind}-config must name a file inside this package, and ${runner.configFile} is not`,
 		);
 		error.hint =
-			"variant check runs the tests in a copy of this package; a config outside it would run them against the real files.";
+			"decoy check runs the tests in a copy of this package; a config outside it would run them against the real files.";
 		throw error;
 	}
 	return { ...runner, configFile: relative.split(path.sep).join("/") };

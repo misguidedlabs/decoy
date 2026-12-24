@@ -1,7 +1,7 @@
-# Written by `variant init`. It keeps one comment on each pull request
+# Written by `decoy init`. It keeps one comment on each pull request
 # saying what the change affects. It is yours to edit.
 
-name: variant
+name: decoy
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ permissions:
 
 # A newer push makes the report for an older one pointless.
 concurrency:
-  group: variant-${{ github.event.pull_request.number }}
+  group: decoy-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # variant compares against the commit the branch started from.
+          # decoy compares against the commit the branch started from.
           fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
@@ -34,7 +34,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # variant is the package itself, so it reports with its own build
+      # decoy is the package itself, so it reports with its own build
       # rather than an installed copy.
       - run: pnpm build
 
@@ -50,7 +50,7 @@ jobs:
             const fs = require("node:fs");
             const body = fs.readFileSync("pr-report.md", "utf8");
             // The first line of every report; it marks the comment to update.
-            const marker = "## Variant PR Report";
+            const marker = "## Decoy PR Report";
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
             const comments = await github.paginate(github.rest.issues.listComments, {

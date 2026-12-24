@@ -13,7 +13,7 @@ const MAX_LISTED_FILES = 20;
 const count = (value: number): string => value.toLocaleString("en-US");
 
 export const NO_PREDICTION_MESSAGE =
-	"impact verify: no logged prediction to reconcile against. Run `variant impact` before the test run, or pass --head-sha for a specific commit.";
+	"impact verify: no logged prediction to reconcile against. Run `decoy impact` before the test run, or pass --head-sha for a specific commit.";
 
 /** A full commit id is noise beside the words that say what it is. */
 function shortRef(ref: string): string {
@@ -116,7 +116,7 @@ export function renderImpact(
 		lines(
 			printer,
 			"",
-			`${getColors().yellow("Unreached:")} ${plural(tests.unreached.length, "changed file")} no test reaches (${listed}${more}). No test is selected for ${one ? "it: it is" : "them: they are"} untested, or used in a way variant cannot follow.`,
+			`${getColors().yellow("Unreached:")} ${plural(tests.unreached.length, "changed file")} no test reaches (${listed}${more}). No test is selected for ${one ? "it: it is" : "them: they are"} untested, or used in a way decoy cannot follow.`,
 		);
 	}
 
@@ -130,7 +130,7 @@ export function renderImpact(
 		lines(
 			printer,
 			"",
-			`${getColors().yellow("Not selected:")} ${plural(tests.unselectedTests.length, "changed test file")} ${one ? "is" : "are"} JavaScript (${listed}${more}). variant does not index JavaScript tests, so it cannot select them; run them yourself.`,
+			`${getColors().yellow("Not selected:")} ${plural(tests.unselectedTests.length, "changed test file")} ${one ? "is" : "are"} JavaScript (${listed}${more}). decoy does not index JavaScript tests, so it cannot select them; run them yourself.`,
 		);
 	}
 
@@ -142,7 +142,7 @@ export function renderImpact(
 		lines(
 			printer,
 			"",
-			"Nothing in this change was analyzed: none of the changed files is TypeScript that variant indexes.",
+			"Nothing in this change was analyzed: none of the changed files is TypeScript that decoy indexes.",
 		);
 	}
 
@@ -177,7 +177,7 @@ export function renderImpact(
 		lines(
 			printer,
 			"",
-			"(warning: could not write .variant/history/impact.jsonl — shadow-mode logging skipped)",
+			"(warning: could not write .decoy/history/impact.jsonl — shadow-mode logging skipped)",
 		);
 	}
 }
@@ -254,7 +254,7 @@ export function renderImpactVerify(
 		lines(
 			printer,
 			"",
-			"(warning: could not write .variant/history/reconciliation.jsonl)",
+			"(warning: could not write .decoy/history/reconciliation.jsonl)",
 		);
 	}
 }

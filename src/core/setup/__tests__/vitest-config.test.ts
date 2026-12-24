@@ -14,7 +14,7 @@ async function edited(
 
 describe("withAdapter", () => {
 	// Setting `reporters` replaces Vitest's defaults, one of which exists only
-	// on GitHub Actions. `variantReporters()` carries them along.
+	// on GitHub Actions. `decoyReporters()` carries them along.
 	it("keeps Vitest's default reporters in a config that names none", async () => {
 		expect(
 			await edited(
@@ -32,11 +32,11 @@ describe("withAdapter", () => {
 		).toBe(
 			[
 				'import { defineConfig } from "vitest/config";',
-				'import { variantReporters } from "@blzsky/variant/vitest";',
+				'import { decoyReporters } from "@msgd/decoy/vitest";',
 				"",
 				"export default defineConfig({",
 				"\ttest: {",
-				"\t\treporters: variantReporters(),",
+				"\t\treporters: decoyReporters(),",
 				"\t\tglobals: true,",
 				"\t},",
 				"});",
@@ -54,7 +54,7 @@ describe("withAdapter", () => {
 				"});",
 			].join("\n"),
 		);
-		expect(text).toContain('reporters: ["default", "junit", variant()]');
+		expect(text).toContain('reporters: ["default", "junit", decoy()]');
 	});
 
 	it("adds a test block to a config that has none", async () => {
@@ -66,7 +66,7 @@ describe("withAdapter", () => {
 				"});",
 			].join("\n"),
 		);
-		expect(text).toMatch(/test: \{\s+reporters: variantReporters\(\),?\s+\}/);
+		expect(text).toMatch(/test: \{\s+reporters: decoyReporters\(\),?\s+\}/);
 	});
 
 	it("follows a config through mergeConfig, a variable and a function", async () => {
@@ -76,7 +76,7 @@ describe("withAdapter", () => {
 			'import { defineConfig } from "vitest/config";\nexport default defineConfig(() => ({ test: { globals: true } }));',
 			"export default { test: { globals: true } };",
 		]) {
-			expect(await edited(source)).toContain("reporters: variantReporters()");
+			expect(await edited(source)).toContain("reporters: decoyReporters()");
 		}
 	});
 
@@ -84,24 +84,24 @@ describe("withAdapter", () => {
 		const text = await edited(
 			"import { defineConfig } from 'vitest/config';\nexport default defineConfig({ test: { reporters: ['default'] } });",
 		);
-		expect(text).toContain("import variant from '@blzsky/variant/vitest';");
-		expect(text).toContain("reporters: ['default', variant()]");
+		expect(text).toContain("import decoy from '@msgd/decoy/vitest';");
+		expect(text).toContain("reporters: ['default', decoy()]");
 	});
 
-	it("uses the named export when the config already has a `variant`", async () => {
+	it("uses the named export when the config already has a `decoy`", async () => {
 		const text = await edited(
-			'import { defineConfig } from "vitest/config";\nconst variant = process.env.VARIANT;\nexport default defineConfig({ test: { name: variant, reporters: ["default"] } });',
+			'import { defineConfig } from "vitest/config";\nconst decoy = process.env.DECOY;\nexport default defineConfig({ test: { name: decoy, reporters: ["default"] } });',
 		);
 		expect(text).toContain(
-			'import { variantReporter } from "@blzsky/variant/vitest";',
+			'import { decoyReporter } from "@msgd/decoy/vitest";',
 		);
-		expect(text).toContain('reporters: ["default", variantReporter()]');
+		expect(text).toContain('reporters: ["default", decoyReporter()]');
 	});
 
 	it("does nothing to a config that already has the adapter", async () => {
 		expect(
 			await withAdapter(
-				'import variant from "@blzsky/variant/vitest";\nexport default { test: { reporters: [variant()] } };',
+				'import decoy from "@msgd/decoy/vitest";\nexport default { test: { reporters: [decoy()] } };',
 				"vitest.config.ts",
 			),
 		).toEqual({ kind: "present" });
@@ -155,7 +155,7 @@ describe("withAdapter", () => {
 describe("newConfig", () => {
 	it("sets the reporters and nothing else, and reads as already set up", async () => {
 		expect(newConfig()).toBe(
-			'import { variantReporters } from "@blzsky/variant/vitest";\n\nexport default {\n\ttest: {\n\t\treporters: variantReporters(),\n\t},\n};\n',
+			'import { decoyReporters } from "@msgd/decoy/vitest";\n\nexport default {\n\ttest: {\n\t\treporters: decoyReporters(),\n\t},\n};\n',
 		);
 		expect(await withAdapter(newConfig(), "vitest.config.ts")).toEqual({
 			kind: "present",

@@ -22,8 +22,8 @@ import {
 function workspace(config: Record<string, unknown>): string {
 	const dir = createTempWorkspace("seam");
 	writeFiles(dir, {
-		"variant.config.json": JSON.stringify({
-			cache: { directory: ".variant/cache" },
+		"decoy.config.json": JSON.stringify({
+			cache: { directory: ".decoy/cache" },
 			...config,
 		}),
 	});
@@ -126,10 +126,10 @@ describe("context → runner", () => {
 				scripts: { build: "echo web" },
 				dependencies: { utils: "workspace:*" },
 			}),
-			"variant.config.json": JSON.stringify({
+			"decoy.config.json": JSON.stringify({
 				workspace: { enabled: true },
 				tasks: { build: { command: "echo root" } },
-				cache: { directory: path.join(dir, ".variant/cache") },
+				cache: { directory: path.join(dir, ".decoy/cache") },
 			}),
 		});
 

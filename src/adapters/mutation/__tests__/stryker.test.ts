@@ -160,7 +160,7 @@ describe("parseFailingTests", () => {
 		const output = [
 			"ERROR DryRunExecutor One or more tests failed in the initial test run:",
 			"\tsrc/dictionary.test.ts (did not load)",
-			"\t\tCannot find module './generated/x.js' imported from /tmp/pyra/packages/neris/.variant/check-tmp/mvaxx94n-48634/sandbox-DuRx0P/src/dictionary.test.ts",
+			"\t\tCannot find module './generated/x.js' imported from /tmp/pyra/packages/neris/.decoy/check-tmp/mvaxx94n-48634/sandbox-DuRx0P/src/dictionary.test.ts",
 		].join("\n");
 
 		expect(parseFailingTests(output)[0]?.message).toBe(
@@ -184,17 +184,17 @@ describe("hostEnvironment", () => {
 				GITHUB_STEP_SUMMARY: "/tmp/summary",
 				GITHUB_SHA: "abc",
 				VITEST_POOL_ID: "1",
-				VARIANT_SHADOW: "1",
+				DECOY_SHADOW: "1",
 			},
-			"/repo/.variant/check-tmp",
+			"/repo/.decoy/check-tmp",
 		);
 
 		expect(env).toEqual({
 			PATH: "/bin",
 			CI: "true",
 			GITHUB_SHA: "abc",
-			GIT_CEILING_DIRECTORIES: "/repo/.variant/check-tmp",
-			VARIANT_SHADOW: "0",
+			GIT_CEILING_DIRECTORIES: "/repo/.decoy/check-tmp",
+			DECOY_SHADOW: "0",
 		});
 	});
 });

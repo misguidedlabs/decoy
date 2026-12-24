@@ -18,7 +18,7 @@ import {
 import { buildGraph } from "../core/graph/planner.js";
 import { PluginRegistry } from "../core/plugins/registry.js";
 import { buildProvenance } from "../core/provenance/capture.js";
-import type { VariantContext } from "../types/index.js";
+import type { DecoyContext } from "../types/index.js";
 import { reportPluginError } from "./render/plugin-errors.js";
 
 export interface CreateContextOptions {
@@ -46,7 +46,7 @@ const EMPTY_PACKAGE_GRAPH = {
 export async function createContext(
 	cwd: string = process.cwd(),
 	options: CreateContextOptions = {},
-): Promise<VariantContext> {
+): Promise<DecoyContext> {
 	// Detect PM/runtime/framework once; reuse throughout context construction.
 	const [rawConfig, { pm, runtime, framework }] = await Promise.all([
 		loadConfig(cwd),
@@ -157,13 +157,13 @@ export async function createContext(
 }
 
 /**
- * Lifts an VariantContext into the flat RunOptions shape that the runner
+ * Lifts an DecoyContext into the flat RunOptions shape that the runner
  * expects. Every CLI command that calls runTasksWithDeps should go through
  * this helper -- it is the single source of truth for context-to-options
  * translation.
  */
 export function toRunOptions(
-	ctx: VariantContext,
+	ctx: DecoyContext,
 	overrides: { concurrency?: number } = {},
 ): RunOptions {
 	const schedulerEnabled = ctx.config.scheduler?.policy !== undefined;

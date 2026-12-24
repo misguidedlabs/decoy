@@ -203,7 +203,7 @@ describe("buildPrReport", () => {
 		await buildPrReport(dir, { base: "main" });
 
 		await expect(
-			readFile(path.join(dir, ".variant/history/impact.jsonl"), "utf8"),
+			readFile(path.join(dir, ".decoy/history/impact.jsonl"), "utf8"),
 		).rejects.toMatchObject({ code: "ENOENT" });
 	});
 
@@ -260,7 +260,7 @@ describe("pr report command", () => {
 			registerPrReportAction({ base: "main", markdown: true }),
 		);
 
-		expect(output.stdout()).toContain("## Variant PR Report");
+		expect(output.stdout()).toContain("## Decoy PR Report");
 		expect(output.stdout()).toContain("_Nothing changed against the base._");
 	});
 
@@ -291,7 +291,7 @@ describe("pr report command", () => {
 		);
 
 		expect(await readFile(path.join(dir, "report.md"), "utf8")).toContain(
-			"## Variant PR Report",
+			"## Decoy PR Report",
 		);
 	});
 });

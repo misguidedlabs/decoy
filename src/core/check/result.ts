@@ -1,6 +1,6 @@
 /**
  * @module
- * The outcome of `variant check`, assembled from what the engine reported.
+ * The outcome of `decoy check`, assembled from what the engine reported.
  * Pure. It is the one place that decides whether a run may read as "all
  * detected", so the rules for that live here and nowhere else.
  */

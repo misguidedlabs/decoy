@@ -484,7 +484,7 @@ describe("classifyChange: comments and whitespace around scanner-ambiguous synta
 
 describe("classifyChange: a formatter re-wrapping code", () => {
 	// pyra: Biome re-wrapped long lines and added trailing commas, and
-	// `variant check` read the file as changed and mutated it: 18 findings on
+	// `decoy check` read the file as changed and mutated it: 18 findings on
 	// behaviour nobody touched.
 	it("reads re-wrapped lines with added trailing commas as non-impacting", async () => {
 		const r = await classifyChange({

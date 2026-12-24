@@ -1,8 +1,8 @@
 /**
  * @module
  * Shadow-mode prediction log (the seed of a shared build history). Every
- * `variant impact` run appends its prediction to
- * `.variant/history/impact.jsonl` so prediction-vs-reality can be measured
+ * `decoy impact` run appends its prediction to
+ * `.decoy/history/impact.jsonl` so prediction-vs-reality can be measured
  * before test skipping is ever enabled — the measured false-skip rate, not an
  * asserted number, is what earns the right to skip.
  *
@@ -21,7 +21,7 @@ export interface ImpactPrediction {
 	/**
 	 * The commit the prediction was made against. This is what lets a
 	 * prediction be matched to the test run that actually happened — without
-	 * it the log records what variant thought, with nothing to check it
+	 * it the log records what decoy thought, with nothing to check it
 	 * against. Null when the working tree is not a git repository.
 	 */
 	headSha: string | null;
@@ -75,7 +75,7 @@ const LOG_FILENAME = "impact.jsonl";
 const RECONCILIATION_FILENAME = "reconciliation.jsonl";
 
 export function defaultHistoryDir(cwd: string): string {
-	return path.join(cwd, ".variant", "history");
+	return path.join(cwd, ".decoy", "history");
 }
 
 /**

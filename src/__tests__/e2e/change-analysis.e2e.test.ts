@@ -24,7 +24,7 @@ async function git(cwd: string, ...args: string[]): Promise<void> {
 	await execa("git", [...IDENTITY, ...args], { cwd });
 }
 
-function variant(cwd: string, ...args: string[]) {
+function decoy(cwd: string, ...args: string[]) {
 	return execa("node", [cli, ...args], {
 		cwd,
 		reject: false,
@@ -38,7 +38,7 @@ function variant(cwd: string, ...args: string[]) {
  * commit, and a Vitest-shaped report in which the reaching test failed.
  */
 async function repoWithPrediction(): Promise<string> {
-	const cwd = mkdtempSync(path.join(tmpdir(), "variant-e2e-impact-"));
+	const cwd = mkdtempSync(path.join(tmpdir(), "decoy-e2e-impact-"));
 	write(cwd, {
 		"src/math.ts":
 			"export function add(a: number, b: number): number { return a + b; }\n",
@@ -54,7 +54,7 @@ async function repoWithPrediction(): Promise<string> {
 	});
 	await git(cwd, "commit", "-q", "-am", "widen add");
 
-	const predicted = await variant(cwd, "impact");
+	const predicted = await decoy(cwd, "impact");
 	expect(predicted.exitCode).toBe(0);
 
 	write(cwd, {
@@ -92,7 +92,7 @@ describe("E2E: reconciling a prediction for CI", () => {
 		["after the report", ["impact", "verify", "report.json", "--json"]],
 		["before the report", ["impact", "verify", "--json", "report.json"]],
 	])("impact verify --json prints JSON when the flag comes %s", async (_, args) => {
-		const result = await variant(cwd, ...args);
+		const result = await decoy(cwd, ...args);
 
 		expect(result.exitCode).toBe(0);
 		const parsed = JSON.parse(result.stdout) as {
@@ -116,7 +116,7 @@ describe("E2E: reconciling a prediction for CI", () => {
 			}),
 		});
 
-		const result = await variant(
+		const result = await decoy(
 			cwd,
 			"impact",
 			"verify",
@@ -139,9 +139,9 @@ describe("E2E: reconciling a prediction for CI", () => {
 	it("impact --head-sha records the commit it is given, and verify finds it", async () => {
 		const pushed = "c".repeat(40);
 
-		const predicted = await variant(cwd, "impact", "--head-sha", pushed);
+		const predicted = await decoy(cwd, "impact", "--head-sha", pushed);
 		expect(predicted.exitCode).toBe(0);
-		const result = await variant(
+		const result = await decoy(
 			cwd,
 			"impact",
 			"verify",
@@ -159,7 +159,7 @@ describe("E2E: reconciling a prediction for CI", () => {
 	});
 
 	it("-q keeps the JSON a script asked for", async () => {
-		const result = await variant(
+		const result = await decoy(
 			cwd,
 			"-q",
 			"impact",
@@ -175,22 +175,16 @@ describe("E2E: reconciling a prediction for CI", () => {
 	});
 
 	it("-qq prints nothing but still reports errors", async () => {
-		const quiet = await variant(cwd, "-qq", "impact", "verify", "report.json");
+		const quiet = await decoy(cwd, "-qq", "impact", "verify", "report.json");
 		expect(quiet.exitCode).toBe(0);
 		expect(quiet.stdout).toBe("");
 
-		const failed = await variant(
-			cwd,
-			"-qq",
-			"impact",
-			"verify",
-			"missing.json",
-		);
+		const failed = await decoy(cwd, "-qq", "impact", "verify", "missing.json");
 		expect(failed.exitCode).toBe(1);
 		expect(failed.stderr).toContain("IMPACT_REPORT_ERROR");
 	});
 
-	// `variant ... | head` closes the pipe while variant is still writing. Node's
+	// `decoy ... | head` closes the pipe while decoy is still writing. Node's
 	// default for the failed write is an unhandled 'error' and a stack trace.
 	// Closing the read end before the child's first write makes that
 	// deterministic instead of a race against the pipe buffer.

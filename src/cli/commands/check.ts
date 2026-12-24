@@ -72,7 +72,7 @@ export async function registerCheckAction(
 	const controller = new AbortController();
 	const onInterrupt = (): void => {
 		if (controller.signal.aborted) process.exit(130);
-		errorLines(getPrinter(), "variant check: stopping…");
+		errorLines(getPrinter(), "decoy check: stopping…");
 		controller.abort();
 	};
 	process.on("SIGINT", onInterrupt);

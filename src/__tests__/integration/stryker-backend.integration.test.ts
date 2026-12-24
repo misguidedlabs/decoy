@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 function project(): string {
-	const dir = mkdtempSync(path.join(os.tmpdir(), "variant-backend-"));
+	const dir = mkdtempSync(path.join(os.tmpdir(), "decoy-backend-"));
 	dirs.push(dir);
 	writeFileSync(path.join(dir, "package.json"), "{}\n");
 	return dir;
@@ -71,10 +71,10 @@ describe("the Stryker backend", () => {
 				),
 			}),
 		]);
-		expect(existsSync(path.join(cwd, ".variant"))).toBe(false);
+		expect(existsSync(path.join(cwd, ".decoy"))).toBe(false);
 	});
 
-	// A stop while the run's files were still being written left `.variant/`
+	// A stop while the run's files were still being written left `.decoy/`
 	// behind: the writes landed after the cleanup.
 	it("leaves nothing behind when stopped while the run is still being prepared", async () => {
 		const cwd = project();
@@ -87,7 +87,7 @@ describe("the Stryker backend", () => {
 
 		await run.stop();
 
-		expect(existsSync(path.join(cwd, ".variant"))).toBe(false);
+		expect(existsSync(path.join(cwd, ".decoy"))).toBe(false);
 	});
 
 	// Windows frees a killed process's files after taskkill returns, and
@@ -114,7 +114,7 @@ describe("the Stryker backend", () => {
 			await run.stop();
 
 			expect(events).toEqual([{ kind: "finished" }]);
-			const root = path.join(cwd, ".variant", "check-tmp");
+			const root = path.join(cwd, ".decoy", "check-tmp");
 			const owners = readdirSync(root).filter((name) =>
 				name.endsWith(".owner"),
 			);
@@ -134,7 +134,7 @@ describe("the Stryker backend", () => {
 			}
 			await next.stop();
 
-			// `.variant/` itself stays: a run removes only one it created.
+			// `.decoy/` itself stays: a run removes only one it created.
 			expect(existsSync(root)).toBe(false);
 		},
 	);

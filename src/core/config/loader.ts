@@ -1,33 +1,30 @@
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type {
-	ResolvedVariantConfig,
-	VariantConfig,
-} from "../../types/index.js";
+import type { DecoyConfig, ResolvedDecoyConfig } from "../../types/index.js";
 import { ConfigError } from "../errors.js";
-import { variantConfigSchema } from "./schema.js";
+import { decoyConfigSchema } from "./schema.js";
 
-export function defineConfig(config: VariantConfig): VariantConfig {
+export function defineConfig(config: DecoyConfig): DecoyConfig {
 	return config;
 }
 
 const CANDIDATES = [
-	"variant.config.ts",
-	"variant.config.mjs",
-	"variant.config.js",
-	"variant.config.json",
+	"decoy.config.ts",
+	"decoy.config.mjs",
+	"decoy.config.js",
+	"decoy.config.json",
 ] as const;
 
 /** First matching config path under `cwd`, in the same order as `loadConfig` resolution. */
-export function findVariantConfigPath(cwd: string): string | undefined {
+export function findDecoyConfigPath(cwd: string): string | undefined {
 	return CANDIDATES.map((f) => path.join(cwd, f)).find(existsSync);
 }
 
 export async function loadConfig(
 	cwd: string = process.cwd(),
-): Promise<ResolvedVariantConfig> {
-	const configPath = findVariantConfigPath(cwd);
+): Promise<ResolvedDecoyConfig> {
+	const configPath = findDecoyConfigPath(cwd);
 
 	let raw: unknown = {};
 
@@ -44,7 +41,7 @@ export async function loadConfig(
 			}
 		} else {
 			// jiti transpiles TS and resolves ESM on the fly, so a .ts config
-			// needs no build step before variant can read it.
+			// needs no build step before decoy can read it.
 			const { createJiti } = await import("jiti");
 			const jiti = createJiti(import.meta.url);
 			const mod = await jiti.import(configPath);
@@ -52,14 +49,14 @@ export async function loadConfig(
 		}
 	}
 
-	const result = variantConfigSchema.safeParse(raw);
+	const result = decoyConfigSchema.safeParse(raw);
 
 	if (!result.success) {
 		const messages = result.error.issues
 			.map((e) => ` ${e.path.map(String).join(".")}: ${e.message}`)
 			.join("\n");
-		throw new ConfigError(`Invalid variant config:\n${messages}`);
+		throw new ConfigError(`Invalid decoy config:\n${messages}`);
 	}
 
-	return result.data as ResolvedVariantConfig;
+	return result.data as ResolvedDecoyConfig;
 }

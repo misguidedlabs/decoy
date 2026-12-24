@@ -27,7 +27,7 @@ const HEAD = "a".repeat(40);
 
 const dirs: string[] = [];
 function tempRoot(): string {
-	const dir = mkdtempSync(path.join(tmpdir(), "variant-shadow-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-shadow-"));
 	dirs.push(dir);
 	return dir;
 }
@@ -127,10 +127,10 @@ describe("isEnabled", () => {
 		[
 			"locally when asked for in the environment",
 			{},
-			{ VARIANT_SHADOW: "1" },
+			{ DECOY_SHADOW: "1" },
 			true,
 		],
-		["in CI when switched off", {}, { CI: "true", VARIANT_SHADOW: "0" }, false],
+		["in CI when switched off", {}, { CI: "true", DECOY_SHADOW: "0" }, false],
 		["when CI is set to false", {}, { CI: "false" }, false],
 	])("is %s: %j %j", (_, options, env, expected) => {
 		expect(isEnabled(options, env)).toBe(expected);
@@ -140,7 +140,7 @@ describe("isEnabled", () => {
 describe("summaryLines", () => {
 	it("says there was nothing to check when nothing failed", () => {
 		expect(summaryLines(SUMMARY, verified())).toEqual([
-			"variant: predicted 8 of 55 test files (high). No failures, so nothing to check.",
+			"decoy: predicted 8 of 55 test files (high). No failures, so nothing to check.",
 		]);
 	});
 
@@ -154,7 +154,7 @@ describe("summaryLines", () => {
 				}),
 			),
 		).toEqual([
-			"variant: predicted 8 of 55 test files (high). 2 failed, all predicted.",
+			"decoy: predicted 8 of 55 test files (high). 2 failed, all predicted.",
 		]);
 	});
 
@@ -169,7 +169,7 @@ describe("summaryLines", () => {
 				}),
 			),
 		).toEqual([
-			"variant: predicted 8 of 55 test files (high). 2 failed, 1 NOT predicted:",
+			"decoy: predicted 8 of 55 test files (high). 2 failed, 1 NOT predicted:",
 			"  src/billing/invoice.test.ts",
 			"  Nothing was skipped. This is a false skip; please report it.",
 		]);
@@ -182,7 +182,7 @@ describe("summaryLines", () => {
 				verified({ predictedRan: 0 }),
 			)[0],
 		).toBe(
-			"variant: predicted 0 of 55 test files (low: 3 changed files reach no test). No failures, so nothing to check.",
+			"decoy: predicted 0 of 55 test files (low: 3 changed files reach no test). No failures, so nothing to check.",
 		);
 	});
 
@@ -193,7 +193,7 @@ describe("summaryLines", () => {
 				verified({ predictedRan: 55 }),
 			)[0],
 		).toBe(
-			"variant: selected all 55 test files, because configuration changed. No failures, so nothing to check.",
+			"decoy: selected all 55 test files, because configuration changed. No failures, so nothing to check.",
 		);
 	});
 });
@@ -272,7 +272,7 @@ describe("startShadow", () => {
 		expect(h.predictions).toBe(1);
 		expect(h.reconciled).toEqual([RESULTS]);
 		expect(h.written).toEqual([
-			"variant: predicted 8 of 55 test files (high). No failures, so nothing to check.\n",
+			"decoy: predicted 8 of 55 test files (high). No failures, so nothing to check.\n",
 		]);
 	});
 
@@ -304,7 +304,7 @@ describe("startShadow", () => {
 
 		expect(h.reconciled).toEqual([]);
 		expect(h.written).toEqual([
-			"variant: no prediction (This push has no previous commit)\n",
+			"decoy: no prediction (This push has no previous commit)\n",
 		]);
 	});
 
@@ -317,7 +317,7 @@ describe("startShadow", () => {
 			startShadow("/r", {}, h.deps).finish(RESULTS),
 		).resolves.toBeUndefined();
 
-		expect(h.written).toEqual(["variant: skipped ([GIT_REF_ERROR] no base)\n"]);
+		expect(h.written).toEqual(["decoy: skipped ([GIT_REF_ERROR] no base)\n"]);
 	});
 
 	it("does not throw when reconciling does", async () => {
@@ -330,7 +330,7 @@ describe("startShadow", () => {
 			startShadow("/r", {}, h.deps).finish(RESULTS),
 		).resolves.toBeUndefined();
 
-		expect(h.written).toEqual(["variant: skipped (disk full)\n"]);
+		expect(h.written).toEqual(["decoy: skipped (disk full)\n"]);
 	});
 
 	it("gives up on a prediction that outlasts the tests by too long", async () => {
@@ -358,7 +358,7 @@ describe("startShadow", () => {
 
 		expect(cancelled).toBe(true);
 		expect(h.written[0]).toContain(
-			"variant: skipped (the prediction did not finish",
+			"decoy: skipped (the prediction did not finish",
 		);
 	});
 
@@ -378,9 +378,9 @@ describe("startShadow", () => {
 
 		expect(h.predictions).toBe(0);
 		expect(h.written[0]).toContain(
-			"variant: skipped (the prediction did not finish",
+			"decoy: skipped (the prediction did not finish",
 		);
-		expect(existsSync(path.join(root, ".variant/history/pending"))).toBe(false);
+		expect(existsSync(path.join(root, ".decoy/history/pending"))).toBe(false);
 	});
 
 	// One test process per package: every one of them starts the adapter for
@@ -422,7 +422,7 @@ describe("startShadow", () => {
 	// nobody after that, so it has no reason to outlive the run by a day.
 	it("clears out an outcome once no process of its run could still read it", async () => {
 		const root = tempRoot();
-		const pending = path.join(root, ".variant/history/pending");
+		const pending = path.join(root, ".decoy/history/pending");
 		mkdirSync(pending, { recursive: true });
 		const finished = path.join(pending, `${"c".repeat(40)}.json`);
 		const recent = path.join(pending, `${"d".repeat(40)}.json`);
@@ -442,7 +442,7 @@ describe("startShadow", () => {
 
 	it("clears out outcomes left by runs long past", async () => {
 		const root = tempRoot();
-		const pending = path.join(root, ".variant/history/pending");
+		const pending = path.join(root, ".decoy/history/pending");
 		mkdirSync(pending, { recursive: true });
 		const old = path.join(pending, `${"b".repeat(40)}.json`);
 		writeFileSync(old, "{}");
@@ -457,7 +457,7 @@ describe("startShadow", () => {
 
 	it("predicts again locally, where the tree can change under one commit", async () => {
 		const root = tempRoot();
-		const env = { CI: "", VARIANT_SHADOW: "1" };
+		const env = { CI: "", DECOY_SHADOW: "1" };
 		const first = harness(root, { env });
 		const second = harness(root, { env });
 

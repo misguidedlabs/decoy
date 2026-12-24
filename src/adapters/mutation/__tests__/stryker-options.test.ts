@@ -9,24 +9,24 @@ function request(overrides: Partial<HostRequest> = {}): HostRequest {
 		mutate: ["src/discount.ts:2-2"],
 		runner: { kind: "vitest" },
 		baselineTimeoutMinutes: 5,
-		tempDirName: ".variant/check-tmp/run",
-		configFile: ".variant/check-tmp/run.json",
-		plugins: ["/variant/stryker-reporter.js", "/variant/stryker-vitest.js"],
+		tempDirName: ".decoy/check-tmp/run",
+		configFile: ".decoy/check-tmp/run.json",
+		plugins: ["/decoy/stryker-reporter.js", "/decoy/stryker-vitest.js"],
 		...overrides,
 	};
 }
 
 const context = {
 	cwd: path.resolve("/repo"),
-	runnerPlugin: "/variant/vitest-runner",
+	runnerPlugin: "/decoy/vitest-runner",
 	rewriteTsconfig: true,
 };
 
 describe("the options Stryker runs with", () => {
-	it("runs Vitest's whole configured suite in the baseline, through variant's runner", () => {
+	it("runs Vitest's whole configured suite in the baseline, through decoy's runner", () => {
 		const options = strykerOptions(request(), context);
 
-		expect(options.testRunner).toBe("variant-vitest");
+		expect(options.testRunner).toBe("decoy-vitest");
 		expect(options["vitest"]).toEqual({ related: false });
 	});
 
@@ -42,24 +42,24 @@ describe("the options Stryker runs with", () => {
 		});
 	});
 
-	it("loads Stryker's runner first and variant's plugins after it", () => {
+	it("loads Stryker's runner first and decoy's plugins after it", () => {
 		const options = strykerOptions(request(), context);
 
-		expect(options.plugins).toEqual(["/variant/vitest-runner"]);
+		expect(options.plugins).toEqual(["/decoy/vitest-runner"]);
 		expect(options.appendPlugins).toEqual([
-			"/variant/stryker-reporter.js",
-			"/variant/stryker-vitest.js",
+			"/decoy/stryker-reporter.js",
+			"/decoy/stryker-vitest.js",
 		]);
-		expect(options.reporters).toEqual(["variant"]);
+		expect(options.reporters).toEqual(["decoy"]);
 	});
 
 	it("never merges a Stryker config from the project", () => {
 		expect(strykerOptions(request(), context)["configFile"]).toBe(
-			".variant/check-tmp/run.json",
+			".decoy/check-tmp/run.json",
 		);
 	});
 
-	it("mutates only what it was asked to, with variant's mutators", () => {
+	it("mutates only what it was asked to, with decoy's mutators", () => {
 		const options = strykerOptions(request(), context);
 
 		expect(options.mutate).toEqual(["src/discount.ts:2-2"]);
@@ -75,7 +75,7 @@ describe("the options Stryker runs with", () => {
 		expect(
 			strykerOptions(request(), { ...context, rewriteTsconfig: false })
 				.tsconfigFile,
-		).toBe(".variant/check-tmp/run.no-tsconfig.json");
+		).toBe(".decoy/check-tmp/run.no-tsconfig.json");
 	});
 });
 
@@ -83,10 +83,10 @@ describe("the options Stryker runs Jest with", () => {
 	const jest = (runner: HostRequest["runner"]) =>
 		strykerOptions(request({ runner }), context);
 
-	it("runs Jest's whole configured suite in the baseline, through variant's runner", () => {
+	it("runs Jest's whole configured suite in the baseline, through decoy's runner", () => {
 		const options = jest({ kind: "jest" });
 
-		expect(options.testRunner).toBe("variant-jest");
+		expect(options.testRunner).toBe("decoy-jest");
 		expect(options["jest"]).toMatchObject({
 			projectType: "custom",
 			enableFindRelatedTests: false,
@@ -99,7 +99,7 @@ describe("the options Stryker runs Jest with", () => {
 				watchman: false,
 				cacheDirectory: path.join(
 					path.resolve("/repo"),
-					".variant/check-tmp/run",
+					".decoy/check-tmp/run",
 					"jest-cache",
 				),
 			},

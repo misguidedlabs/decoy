@@ -1,8 +1,8 @@
 /**
- * The supported public API surface of variant.
+ * The supported public API surface of decoy.
  *
  * Depend only on what is exported here. Symbols reachable through deep import
- * paths (`@blzsky/variant/dist/...`) are `@internal` and may change at any time. While the
+ * paths (`@msgd/decoy/dist/...`) are `@internal` and may change at any time. While the
  * package is `0.x`, even this surface can break in a minor release; every break
  * is recorded in the CHANGELOG.
  *
@@ -15,7 +15,7 @@
  *
  * @example
  * ```typescript
- * import { defineConfig } from "@blzsky/variant";
+ * import { defineConfig } from "@msgd/decoy";
  *
  * export default defineConfig({
  *   tasks: {
@@ -29,19 +29,19 @@
 export { defineConfig } from "./core/config/loader.js";
 /**
  * The raw config shape accepted by `defineConfig`. All fields are optional;
- * Variant applies defaults for anything not specified.
+ * Decoy applies defaults for anything not specified.
  *
  * @public
  */
 /**
- * The `cache` sub-object of `ResolvedVariantConfig`, with all defaults
+ * The `cache` sub-object of `ResolvedDecoyConfig`, with all defaults
  * applied.
  *
  * @public
  */
 /**
  * The fully-validated config with every default filled in. This is the type
- * of the config object that Variant uses internally after loading.
+ * of the config object that Decoy uses internally after loading.
  *
  * @public
  */
@@ -51,7 +51,7 @@ export { defineConfig } from "./core/config/loader.js";
  * @public
  */
 /**
- * A single task entry inside `VariantConfig["tasks"]`.
+ * A single task entry inside `DecoyConfig["tasks"]`.
  *
  * @example
  * ```typescript
@@ -66,8 +66,8 @@ export { defineConfig } from "./core/config/loader.js";
  */
 export type {
 	CacheConfig,
-	ResolvedVariantConfig,
+	DecoyConfig,
+	ResolvedDecoyConfig,
 	Strategy,
 	TaskConfig,
-	VariantConfig,
 } from "./types/index.js";

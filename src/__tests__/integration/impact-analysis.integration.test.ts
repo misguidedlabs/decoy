@@ -205,11 +205,11 @@ describe("predictImpact", () => {
 
 		expect(report.packagesFound).toBe(1);
 		expect(report.result.radius.repositoryNotes).toContain(
-			"1 dependency declared with a local protocol is not a workspace package variant found (@org/ui); imports of it count as external, so a change to it reaches no importer",
+			"1 dependency declared with a local protocol is not a workspace package decoy found (@org/ui); imports of it count as external, so a change to it reaches no importer",
 		);
 		// This change is inside that package, so here the gap is about the change.
 		expect(report.result.radius.notes).toContain(
-			"1 changed file belongs to @org/ui, a local package variant did not find as a workspace package (libs/ui/src/index.ts); files importing it by name are not reached",
+			"1 changed file belongs to @org/ui, a local package decoy did not find as a workspace package (libs/ui/src/index.ts); files importing it by name are not reached",
 		);
 	});
 
@@ -271,7 +271,7 @@ describe("predictImpact", () => {
 		expect(report.result.tests.unreached).toEqual(["../shared/unused.ts"]);
 	});
 
-	// Only the tsconfig in the directory variant ran in was read. From a
+	// Only the tsconfig in the directory decoy ran in was read. From a
 	// workspace root, an app's own `@/*` named nothing: no edge, no test.
 	it("follows an alias declared in a package's own tsconfig", async () => {
 		const dir = createTempWorkspace("impact");
@@ -656,7 +656,7 @@ describe("impact command", () => {
 			GITHUB_ACTIONS: "true",
 			GITHUB_EVENT_NAME: "push",
 			GITHUB_EVENT_PATH: "",
-			VARIANT_BASE: "",
+			DECOY_BASE: "",
 		});
 		try {
 			await withCwd(dir, () => registerImpactAction({}));

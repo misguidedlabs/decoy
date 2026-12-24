@@ -1,7 +1,7 @@
-import type { ResolvedVariantConfig } from "../../types/index.js";
+import type { ResolvedDecoyConfig } from "../../types/index.js";
 import { TaskGraph } from "./dag.js";
 
-export function buildGraph(config: ResolvedVariantConfig): TaskGraph {
+export function buildGraph(config: ResolvedDecoyConfig): TaskGraph {
 	const graph = new TaskGraph();
 	for (const [name, task] of Object.entries(config.tasks)) {
 		graph.addTask(name);

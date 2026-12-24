@@ -1,8 +1,8 @@
-# `variant check`
+# `decoy check`
 
 > Your tests pass. Would they notice if the code you just changed were wrong?
 
-`variant check` mutates the lines you changed, runs your Vitest or Jest suite
+`decoy check` mutates the lines you changed, runs your Vitest or Jest suite
 against each mutation, and lists the mutations the tests did not notice. This page
 covers what it needs, how to run it locally and in CI, how to read a result,
 and what it cannot tell you.
@@ -21,7 +21,7 @@ and what it cannot tell you.
 
 The mutating and test running is done by
 [StrykerJS](https://stryker-mutator.io/) 10 and its Vitest and Jest runners,
-installed with variant. You don't configure Stryker: variant passes its own settings and
+installed with decoy. You don't configure Stryker: decoy passes its own settings and
 ignores any Stryker config in the project.
 
 ## Run it
@@ -29,11 +29,11 @@ ignores any Stryker config in the project.
 From the package whose code you changed:
 
 ```bash
-npx @blzsky/variant check
+npx @msgd/decoy check
 ```
 
 `check` is published as a canary: install it with
-`npm install -D @blzsky/variant@canary`.
+`npm install -D @msgd/decoy@canary`.
 
 ```
 Compared with HEAD (your staged and unstaged changes).
@@ -73,7 +73,7 @@ Time: 3.6 s
 
 In order:
 
-1. `--base <ref>`, or the `VARIANT_BASE` environment variable.
+1. `--base <ref>`, or the `DECOY_BASE` environment variable.
 2. On GitHub Actions: in a pull request, its merge base with the target branch;
    on a push, the commit the push replaced.
 3. Uncommitted changes, new files included: **HEAD**, so the change is your
@@ -117,7 +117,7 @@ mutations themselves.
 
 1. Find the change: the files that differ from the base, and the lines each
    changed (`git diff -U0`).
-2. Copy the project into `.variant/check-tmp/` (everything but `node_modules`,
+2. Copy the project into `.decoy/check-tmp/` (everything but `node_modules`,
    which is linked, and `.git`). Your uncommitted changes go with it.
 3. Run the whole configured test suite once, with no mutation, recording which
    tests execute which lines. If any test fails here, stop: `BASELINE_FAILED`.
@@ -129,13 +129,13 @@ A Vitest config that already uses the [Vitest adapter](./vitest-adapter.md)
 works as is; the adapter is switched off inside a check.
 
 `check` never runs your tests in your working tree, and never writes there.
-While it runs, `.variant/check-tmp/` exists and ignores itself in git. Vitest's
+While it runs, `.decoy/check-tmp/` exists and ignores itself in git. Vitest's
 cache in `node_modules/.vite` is written to through the link, as an ordinary
 test run would; Jest's cache is kept in the copy and removed with it.
 
 ### With Jest
 
-variant runs Jest with your config, and changes this much of it:
+decoy runs Jest with your config, and changes this much of it:
 
 - Coverage, reporters and any results processor are off, so `collectCoverage`,
   a `coverageThreshold` or `jest-junit` neither writes a file nor fails the run.
@@ -162,7 +162,7 @@ The base is detected on GitHub Actions. The checkout needs the history to
 compare against:
 
 ```yaml
-name: variant check
+name: decoy check
 
 on:
   pull_request:
@@ -179,13 +179,13 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npx @blzsky/variant check --budget 10m
+      - run: npx @msgd/decoy check --budget 10m
 ```
 
 Advisory by default: the job passes whatever `check` finds, and the findings
 are in the log. Add `--fail-on-survivors` to fail the job on them, and
 `--json` to hand the result to another step. On other CI systems, set
-`VARIANT_BASE` (for example `origin/main`) or pass `--base`.
+`DECOY_BASE` (for example `origin/main`) or pass `--base`.
 
 ## Limitations
 

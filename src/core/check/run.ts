@@ -1,6 +1,6 @@
 /**
  * @module
- * `variant check`: mutate the changed lines and report what the tests did not
+ * `decoy check`: mutate the changed lines and report what the tests did not
  * notice. This module decides what to mutate and when to stop; the engine
  * that mutates and runs the tests sits behind {@link MutationBackend}.
  */
@@ -419,7 +419,7 @@ export async function runCheck(
 			const now = await deps.readFile(target.file);
 			if (digest(now) !== digest(snapshot.get(target.file) ?? null)) {
 				notes.push(
-					`${target.file} changed while variant check ran; the report quotes it as it was when the run started.`,
+					`${target.file} changed while decoy check ran; the report quotes it as it was when the run started.`,
 				);
 			}
 		}),

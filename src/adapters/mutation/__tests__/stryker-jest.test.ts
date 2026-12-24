@@ -327,7 +327,7 @@ describe("the test files a mutant runs", () => {
 
 	it("reach the workers that did not run the baseline", () => {
 		const cacheDirectory = path.join(
-			mkdtempSync(path.join(tmpdir(), "variant-jest-")),
+			mkdtempSync(path.join(tmpdir(), "decoy-jest-")),
 			"jest-cache",
 		);
 		directories.push(path.dirname(cacheDirectory));

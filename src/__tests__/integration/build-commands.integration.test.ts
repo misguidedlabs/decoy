@@ -11,7 +11,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { registerBuildAction } from "../../cli/commands/build.js";
 import { registerRunAction } from "../../cli/commands/run.js";
-import { VariantError } from "../../core/errors.js";
+import { DecoyError } from "../../core/errors.js";
 import {
 	captureGlobalOutput,
 	cleanupTempWorkspaces,
@@ -22,9 +22,9 @@ import {
 
 function writeConfig(dir: string, config: Record<string, unknown>): void {
 	writeFileSync(
-		path.join(dir, "variant.config.json"),
+		path.join(dir, "decoy.config.json"),
 		JSON.stringify({
-			cache: { directory: path.join(dir, ".variant/cache") },
+			cache: { directory: path.join(dir, ".decoy/cache") },
 			...config,
 		}),
 	);
@@ -46,14 +46,14 @@ describe("build command", () => {
 		expect(output.stdout()).toContain("build");
 	});
 
-	it("fails with an VariantError when no build task is configured", async () => {
+	it("fails with an DecoyError when no build task is configured", async () => {
 		const dir = createTempWorkspace("build");
 		writeConfig(dir, { tasks: { lint: { command: "echo lint-ok" } } });
 		captureGlobalOutput();
 
 		await expect(
 			withCwd(dir, () => registerBuildAction()),
-		).rejects.toBeInstanceOf(VariantError);
+		).rejects.toBeInstanceOf(DecoyError);
 	});
 
 	it("prints the task plan without executing under --dry-run", async () => {
@@ -166,13 +166,13 @@ describe("run command", () => {
 		expect(output.stdout()).toContain("lint");
 	});
 
-	it("fails with an VariantError for a task outside the graph", async () => {
+	it("fails with an DecoyError for a task outside the graph", async () => {
 		const dir = createTempWorkspace("run");
 		writeConfig(dir, { tasks: { lint: { command: "echo lint-ok" } } });
 
 		await expect(
 			withCwd(dir, () => registerRunAction("nonexistent")),
-		).rejects.toBeInstanceOf(VariantError);
+		).rejects.toBeInstanceOf(DecoyError);
 	});
 
 	it("accepts an explicit concurrency limit", async () => {

@@ -1,6 +1,6 @@
 /**
  * @module
- * What `variant init` finds out about a repository before it proposes
+ * What `decoy init` finds out about a repository before it proposes
  * anything: how it installs, whether it is a workspace, which test runners it
  * uses and where their configs are, and what its CI does today.
  *
@@ -52,9 +52,9 @@ export interface RepositoryFacts {
 	workflows: WorkflowFacts[];
 	/** Without the remote prefix: `main`, not `origin/main`. */
 	defaultBranch: string | null;
-	/** `@blzsky/variant` is a dependency of the root package. */
+	/** `@msgd/decoy` is a dependency of the root package. */
 	installed: boolean;
-	ignoresVariantDir: boolean;
+	ignoresDecoyDir: boolean;
 	hasManifest: boolean;
 }
 
@@ -67,7 +67,7 @@ const LOCKFILES: ReadonlyArray<[string, PackageManagerName]> = [
 	["npm-shrinkwrap.json", "npm"],
 ];
 
-const IGNORE = ["**/node_modules/**", "**/dist/**", ".git/**", ".variant/**"];
+const IGNORE = ["**/node_modules/**", "**/dist/**", ".git/**", ".decoy/**"];
 
 async function readText(file: string): Promise<string | null> {
 	try {
@@ -315,11 +315,11 @@ export async function discoverRepository(
 		workflows,
 		defaultBranch: branch?.replace(/^origin\//, "") ?? null,
 		installed:
-			"@blzsky/variant" in (manifest?.devDependencies ?? {}) ||
-			"@blzsky/variant" in (manifest?.dependencies ?? {}),
-		ignoresVariantDir: (gitignore ?? "")
+			"@msgd/decoy" in (manifest?.devDependencies ?? {}) ||
+			"@msgd/decoy" in (manifest?.dependencies ?? {}),
+		ignoresDecoyDir: (gitignore ?? "")
 			.split("\n")
-			.some((line) => /^\/?\.variant\/?$/.test(line.trim())),
+			.some((line) => /^\/?\.decoy\/?$/.test(line.trim())),
 		hasManifest: manifest !== null,
 	};
 }

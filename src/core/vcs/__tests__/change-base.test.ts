@@ -38,7 +38,7 @@ describe("resolveChangeBase", () => {
 	it("takes a ref the caller named over anything it could detect", async () => {
 		const base = await resolveChangeBase(
 			"release/2",
-			deps({ env: { ...pullRequest, VARIANT_BASE: "other" } }),
+			deps({ env: { ...pullRequest, DECOY_BASE: "other" } }),
 		);
 		expect(base).toEqual({
 			ref: "release/2",
@@ -47,10 +47,10 @@ describe("resolveChangeBase", () => {
 		});
 	});
 
-	it("takes VARIANT_BASE next, for CI systems it cannot read", async () => {
+	it("takes DECOY_BASE next, for CI systems it cannot read", async () => {
 		const base = await resolveChangeBase(
 			undefined,
-			deps({ env: { VARIANT_BASE: "origin/develop" } }),
+			deps({ env: { DECOY_BASE: "origin/develop" } }),
 		);
 		expect(base).toMatchObject({
 			ref: "origin/develop",

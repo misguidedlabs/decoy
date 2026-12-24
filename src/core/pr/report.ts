@@ -1,6 +1,6 @@
 /**
  * @module
- * `variant pr report` — what a pull request changes and what has to be
+ * `decoy pr report` — what a pull request changes and what has to be
  * verified before it merges, as JSON for machines and markdown for a comment.
  */
 
@@ -89,7 +89,7 @@ function changeRows(plan: VerificationPlan): string[] {
 function testLines(plan: VerificationPlan): string[] {
 	const { tests } = plan;
 	if (tests.total === 0) {
-		return ["**Tests:** variant found no TypeScript test files here.", ""];
+		return ["**Tests:** decoy found no TypeScript test files here.", ""];
 	}
 	const lines = [
 		tests.all
@@ -108,7 +108,7 @@ function testLines(plan: VerificationPlan): string[] {
 	if (tests.runs.some((run) => run.runner === "jest")) {
 		lines.push(
 			"",
-			"variant has no Jest adapter yet, so Jest runs are not compared with this plan.",
+			"decoy has no Jest adapter yet, so Jest runs are not compared with this plan.",
 		);
 	}
 	if (tests.runs.length > 0) lines.push("");
@@ -139,7 +139,7 @@ function testLines(plan: VerificationPlan): string[] {
 export function formatPrReportMarkdown(report: PrReportResult): string {
 	const { plan } = report;
 	const lines: string[] = [
-		"## Variant PR Report",
+		"## Decoy PR Report",
 		"",
 		`${count(plan.changes.length, "changed file")} against ${code(plan.baseRef)}.`,
 		"",
@@ -206,7 +206,7 @@ export function formatPrReportMarkdown(report: PrReportResult): string {
 					const users =
 						entry.usedBy.length > 0
 							? ` Imported by ${inline(entry.usedBy)}.`
-							: " Nothing variant indexes imports it.";
+							: " Nothing decoy indexes imports it.";
 					return `- ${code(entry.filePath)}${names}: ${entry.reason}.${users}`;
 				}),
 				"file",
@@ -216,7 +216,7 @@ export function formatPrReportMarkdown(report: PrReportResult): string {
 	}
 
 	lines.push(
-		`<sub>Graph resolution: ${plan.resolution}. It says how much of this change variant could follow, not how safe the change is. Reaching a file is not the same as testing what changed in it.</sub>`,
+		`<sub>Graph resolution: ${plan.resolution}. It says how much of this change decoy could follow, not how safe the change is. Reaching a file is not the same as testing what changed in it.</sub>`,
 		"",
 	);
 	if (plan.notes.length > 0) {

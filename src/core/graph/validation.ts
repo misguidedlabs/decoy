@@ -1,6 +1,6 @@
 /**
  * @module
- * The task-graph checks behind `variant doctor`: every dependency resolves,
+ * The task-graph checks behind `decoy doctor`: every dependency resolves,
  * and every task has a cycle-free path to its dependencies.
  */
 

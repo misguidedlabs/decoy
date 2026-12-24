@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { ResolvedVariantConfig } from "../../../types/index.js";
+import type { ResolvedDecoyConfig } from "../../../types/index.js";
 import { CycleError } from "../../errors.js";
 import { buildGraph } from "../planner.js";
 
-function makeConfig(
-	tasks: ResolvedVariantConfig["tasks"],
-): ResolvedVariantConfig {
+function makeConfig(tasks: ResolvedDecoyConfig["tasks"]): ResolvedDecoyConfig {
 	return {
 		strategy: "adaptive",
-		cache: { mode: "content", directory: ".variant/cache" },
+		cache: { mode: "content", directory: ".decoy/cache" },
 		tasks,
 	};
 }

@@ -2,7 +2,7 @@ import * as z from "zod";
 
 const defaultCache = {
 	mode: "content" as const,
-	directory: ".variant/cache",
+	directory: ".decoy/cache",
 };
 
 export const taskConfigSchema = z.object({
@@ -13,7 +13,7 @@ export const taskConfigSchema = z.object({
 	cpuHeavy: z.boolean().optional(),
 });
 
-export const variantConfigSchema = z
+export const decoyConfigSchema = z
 	.object({
 		strategy: z.enum(["adaptive", "strict"]).default("adaptive"),
 		cache: z

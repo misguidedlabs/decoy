@@ -1,10 +1,10 @@
 # Monorepo setup
 
-variant has first-class support for pnpm workspaces, npm workspaces, and Yarn workspaces. This guide walks through a pnpm workspace setup.
+decoy has first-class support for pnpm workspaces, npm workspaces, and Yarn workspaces. This guide walks through a pnpm workspace setup.
 
 ## Workspace discovery
 
-variant discovers packages from the first of these it finds:
+decoy discovers packages from the first of these it finds:
 
 1. `pnpm-workspace.yaml` (its `packages:` list)
 2. the `package.json` `workspaces` field (npm / Yarn)
@@ -13,8 +13,8 @@ variant discovers packages from the first of these it finds:
 A directory counts as a package only if its `package.json` has a `name`. The change-intelligence commands (`impact`, `workspace check`) use this discovery with no config at all. The task runner needs workspace mode enabled in your config:
 
 ```typescript
-// variant.config.ts
-import { defineConfig } from "@blzsky/variant";
+// decoy.config.ts
+import { defineConfig } from "@msgd/decoy";
 
 export default defineConfig({
   strategy: "adaptive",
@@ -40,7 +40,7 @@ export default defineConfig({
 });
 ```
 
-`workspace.scripts` is the list of scripts that variant auto-generates cross-package tasks for. When `build` is in that list, variant creates a `<package-name>:build` task for every discovered workspace package (where `<package-name>` is the `name` field in the package's `package.json`).
+`workspace.scripts` is the list of scripts that decoy auto-generates cross-package tasks for. When `build` is in that list, decoy creates a `<package-name>:build` task for every discovered workspace package (where `<package-name>` is the `name` field in the package's `package.json`).
 
 ## Git-diff scoping
 
@@ -57,7 +57,7 @@ git: {
 ## `--affected`: run only what changed
 
 ```bash
-variant build --affected
+decoy build --affected
 ```
 
 `--affected` computes the set of packages whose files changed on the current branch, then **cascades** to include any package that depends on a changed package (transitively). Tasks for packages outside the affected set are recorded as `SKIP`.
@@ -77,7 +77,7 @@ packages/
 If you change a file in `packages/utils`, `--affected` will include `utils`, `web`, and `api` (because they depend on `utils`), but skip `docs`.
 
 ```
-variant build --affected
+decoy build --affected
 
 TASK               DURATION   STATUS
 --------------------------------------
@@ -91,7 +91,7 @@ docs:build         -          SKIP
 
 ```
 my-monorepo/
-  variant.config.ts
+  decoy.config.ts
   pnpm-workspace.yaml
   package.json
   packages/
@@ -113,10 +113,10 @@ packages:
   - "packages/*"
 ```
 
-`variant.config.ts` at the workspace root:
+`decoy.config.ts` at the workspace root:
 
 ```typescript
-import { defineConfig } from "@blzsky/variant";
+import { defineConfig } from "@msgd/decoy";
 
 export default defineConfig({
   strategy: "adaptive",
@@ -149,10 +149,10 @@ Run from the workspace root:
 
 ```bash
 # Build only what changed on this branch
-variant build --affected
+decoy build --affected
 
 # Run everything (full build with caching)
-variant build
+decoy build
 ```
 
 ## Troubleshooting

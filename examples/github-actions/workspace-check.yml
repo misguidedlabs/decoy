@@ -24,4 +24,4 @@ jobs:
           node-version: 22
 
       # Exits 1 on any violation, which fails the job.
-      - run: npx --yes @blzsky/variant workspace check
+      - run: npx --yes @msgd/decoy workspace check

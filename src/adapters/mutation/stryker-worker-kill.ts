@@ -4,7 +4,7 @@
  * itself, with `taskkill /T /F` on Windows, and treats only "already closed"
  * as success. A worker caught on its way out makes taskkill fail otherwise,
  * and Stryker throws: the error replaced a failing baseline, and would replace
- * a finished run's result. variant ends the host's whole process tree after
+ * a finished run's result. decoy ends the host's whole process tree after
  * every run, so a worker this kill misses is ended anyway.
  */
 

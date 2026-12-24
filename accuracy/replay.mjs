@@ -4,11 +4,11 @@
  *
  * For each target in accuracy/targets.json, clone the repository, and for
  * each of its last N first-parent commits up to the pinned SHA:
- *   1. check the commit out and predict with `variant impact --base <parent>`;
+ *   1. check the commit out and predict with `decoy impact --base <parent>`;
  *   2. install (only when the lockfile changed) and run the setup commands;
  *   3. run the full suite, the way the repository's CI does, writing Vitest
  *      JSON reports;
- *   4. reconcile with `variant impact verify`, as impact-shadow.yml does.
+ *   4. reconcile with `decoy impact verify`, as impact-shadow.yml does.
  *
  * The prediction comes from this checkout's dist/cli.js, so every target is
  * measured with the same build. The prediction is made before install and
@@ -58,7 +58,7 @@ function fail(message) {
 function parseArgs(argv) {
 	const options = {
 		target: undefined,
-		workDir: join(tmpdir(), "variant-accuracy"),
+		workDir: join(tmpdir(), "decoy-accuracy"),
 	};
 	for (let i = 0; i < argv.length; i++) {
 		const argument = argv[i];
@@ -84,7 +84,7 @@ function run(argv, cwd, { allowFailure = false } = {}) {
 		timeout: COMMAND_TIMEOUT_MS,
 		// The environment GitHub Actions gives a suite, and nothing more: an
 		// extra variable reaches the target's tests too, and NO_COLOR once
-		// failed variant's own color tests at every commit.
+		// failed decoy's own color tests at every commit.
 		env: { ...process.env, CI: "true" },
 	});
 	const ok = result.status === 0;
@@ -184,7 +184,7 @@ function lockfileKey(dir, sha) {
 
 /**
  * The prediction seen from the runner's side: of the test files the suite
- * actually ran, how many it would have run, and for how long. variant's own
+ * actually ran, how many it would have run, and for how long. decoy's own
  * test count can include files the runner never runs (helpers under
  * `__tests__/`, projects the runner config excludes), and a skip rate over
  * that count would overstate what skipping saves.
@@ -217,9 +217,9 @@ function replayCommit(target, dir, commit, state) {
 	const row = { sha: commit.sha, parent: commit.parent };
 	git(dir, "checkout", "--quiet", "--force", "--detach", commit.sha);
 	// -x removes build output too; node_modules is kept so an unchanged
-	// lockfile needs no install, and .variant/graph so the index stays warm,
+	// lockfile needs no install, and .decoy/graph so the index stays warm,
 	// as a CI cache would keep it.
-	git(dir, "clean", "-fdxq", "-e", "node_modules", "-e", ".variant");
+	git(dir, "clean", "-fdxq", "-e", "node_modules", "-e", ".decoy");
 
 	const predicted = run(
 		["node", cliPath, "impact", "--base", commit.parent, "--json"],
@@ -430,7 +430,7 @@ function renderMarkdown(results) {
 	if (first !== undefined) {
 		out.push(
 			"",
-			`variant ${first.variant.version} (\`${first.variant.commit.slice(0, 7)}\`), Node ${first.environment.node}, ${first.environment.platform}, ${first.environment.cpus} CPUs.`,
+			`decoy ${first.decoy.version} (\`${first.decoy.commit.slice(0, 7)}\`), Node ${first.environment.node}, ${first.environment.platform}, ${first.environment.cpus} CPUs.`,
 		);
 	}
 	return `${out.join("\n")}\n`;
@@ -447,7 +447,7 @@ function main() {
 	mkdirSync(resultsDir, { recursive: true });
 	mkdirSync(options.workDir, { recursive: true });
 
-	const variant = {
+	const decoy = {
 		version: JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"))
 			.version,
 		commit: git(repoRoot, "rev-parse", "HEAD"),
@@ -463,7 +463,7 @@ function main() {
 		const dir = join(options.workDir, target.name);
 		ensureClone(target, dir);
 		// Only this run's reconciliations belong in its results.
-		rmSync(join(dir, ".variant", "history"), { recursive: true, force: true });
+		rmSync(join(dir, ".decoy", "history"), { recursive: true, force: true });
 
 		const state = { installedKey: undefined, scratch: options.workDir };
 		const rows = [];
@@ -477,7 +477,7 @@ function main() {
 
 		const reconciliations = join(
 			dir,
-			".variant",
+			".decoy",
 			"history",
 			"reconciliation.jsonl",
 		);
@@ -494,7 +494,7 @@ function main() {
 					target: target.name,
 					repo: target.repo,
 					sha: target.sha,
-					variant,
+					decoy,
 					environment,
 					at: new Date().toISOString(),
 					summary: summarize(rows),

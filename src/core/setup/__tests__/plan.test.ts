@@ -5,10 +5,10 @@ import { installCommand } from "../plan.js";
 
 describe("installCommand", () => {
 	it.each([
-		["npm", 0, ["npm", "install", "--save-dev", "@blzsky/variant"]],
-		["pnpm", 0, ["pnpm", "add", "--save-dev", "@blzsky/variant"]],
-		["yarn", 0, ["yarn", "add", "--dev", "@blzsky/variant"]],
-		["bun", 0, ["bun", "add", "--dev", "@blzsky/variant"]],
+		["npm", 0, ["npm", "install", "--save-dev", "@msgd/decoy"]],
+		["pnpm", 0, ["pnpm", "add", "--save-dev", "@msgd/decoy"]],
+		["yarn", 0, ["yarn", "add", "--dev", "@msgd/decoy"]],
+		["bun", 0, ["bun", "add", "--dev", "@msgd/decoy"]],
 	] as const)("adds a dev dependency with %s", (packageManager, workspacePackages, expected) => {
 		expect(installCommand({ packageManager, workspacePackages })).toEqual(
 			expected,
@@ -35,9 +35,9 @@ describe("installCommand", () => {
 		expect(
 			installCommand(
 				{ packageManager: "pnpm", workspacePackages: 0 },
-				"./variant.tgz",
+				"./decoy.tgz",
 			),
-		).toEqual(["pnpm", "add", "--save-dev", "./variant.tgz"]);
+		).toEqual(["pnpm", "add", "--save-dev", "./decoy.tgz"]);
 	});
 });
 

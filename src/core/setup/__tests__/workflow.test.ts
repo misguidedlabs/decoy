@@ -127,10 +127,10 @@ describe("withFullHistory", () => {
 
 describe("pullRequestWorkflow", () => {
 	it.each([
-		["npm", "npm ci", "npx --no -- variant pr report"],
-		["pnpm", "pnpm install --frozen-lockfile", "pnpm exec variant pr report"],
-		["yarn", "yarn install --frozen-lockfile", "yarn variant pr report"],
-		["bun", "bun install --frozen-lockfile", "bun run variant pr report"],
+		["npm", "npm ci", "npx --no -- decoy pr report"],
+		["pnpm", "pnpm install --frozen-lockfile", "pnpm exec decoy pr report"],
+		["yarn", "yarn install --frozen-lockfile", "yarn decoy pr report"],
+		["bun", "bun install --frozen-lockfile", "bun run decoy pr report"],
 	] as const)("installs and runs the local binary with %s", (pm, install, exec) => {
 		const workflow = pullRequestWorkflow(pm);
 		expect(workflow).toContain(`- run: ${install}`);
@@ -138,7 +138,7 @@ describe("pullRequestWorkflow", () => {
 		expect(workflow).toContain("fetch-depth: 0");
 	});
 
-	it("never fetches a package called variant from the registry", () => {
+	it("never fetches a package called decoy from the registry", () => {
 		for (const pm of ["npm", "pnpm", "yarn", "bun"] as const) {
 			expect(pullRequestWorkflow(pm)).not.toMatch(/npx (?!--no )/);
 		}
@@ -154,7 +154,7 @@ describe("pullRequestWorkflow", () => {
 		const workflow = pullRequestWorkflow("npm");
 
 		expect(workflow).toContain(
-			"  group: variant-${" + "{ github.event.pull_request.number }}",
+			"  group: decoy-${" + "{ github.event.pull_request.number }}",
 		);
 		expect(workflow).toContain("    timeout-minutes: 10");
 	});

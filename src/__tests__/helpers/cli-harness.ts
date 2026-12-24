@@ -66,7 +66,7 @@ export function restoreGlobalPrinter(): void {
 const workspaces: string[] = [];
 
 export function createTempWorkspace(prefix: string): string {
-	const dir = mkdtempSync(path.join(tmpdir(), `variant-${prefix}-`));
+	const dir = mkdtempSync(path.join(tmpdir(), `decoy-${prefix}-`));
 	workspaces.push(dir);
 	return dir;
 }

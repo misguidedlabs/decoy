@@ -1,6 +1,6 @@
 /**
  * @module
- * The port `variant check` runs mutations through. Core knows these shapes
+ * The port `decoy check` runs mutations through. Core knows these shapes
  * and nothing about the engine behind them (`adapters/mutation/`).
  */
 

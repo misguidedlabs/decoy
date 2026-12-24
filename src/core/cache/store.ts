@@ -59,7 +59,7 @@ export async function writeCache(
 }
 
 /**
- * Synchronous variant kept solely for the process-exit safety net in
+ * Synchronous decoy kept solely for the process-exit safety net in
  * runner.ts. Do NOT use this in normal code paths -- prefer `writeCache`.
  *
  * This is the path most likely to be interrupted, so it needs the temp-file

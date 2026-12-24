@@ -1,7 +1,7 @@
 [
   {
-    "name": "variant",
-    "repo": "https://github.com/saintparish4/variant.git",
+    "name": "decoy",
+    "repo": "https://github.com/misguidedlabs/decoy.git",
     "sha": "9e96901dffcb1d15ab5d6f3c30ea2cbe93827cf2",
     "commits": 8,
     "install": ["pnpm", "install", "--frozen-lockfile"],

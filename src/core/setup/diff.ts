@@ -1,6 +1,6 @@
 /**
  * @module
- * A line diff small enough to read in a terminal: what `variant init` shows
+ * A line diff small enough to read in a terminal: what `decoy init` shows
  * before it changes a file someone else wrote.
  */
 

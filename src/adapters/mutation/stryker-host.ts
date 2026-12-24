@@ -1,7 +1,7 @@
 /**
  * @module
  * The process Stryker runs in. Stryker has no way to stop a run part-way, so
- * `variant check` runs it here and ends this process (and the workers it
+ * `decoy check` runs it here and ends this process (and the workers it
  * starts) when the limit, the budget or Ctrl-C says to.
  */
 
@@ -26,7 +26,7 @@ function send(message: HostMessage): void {
 }
 
 // The workers Stryker starts do not watch for their parent dying. If
-// `variant check` itself is killed, take them down with this process.
+// `decoy check` itself is killed, take them down with this process.
 process.on("disconnect", () => {
 	if (process.platform === "win32") process.exit(1);
 	try {
@@ -83,7 +83,7 @@ async function run(request: HostRequest): Promise<void> {
 					: { kind: "error", message },
 		);
 	}
-	// Stays alive until `variant check` ends this process tree. Exiting here
+	// Stays alive until `decoy check` ends this process tree. Exiting here
 	// would cut the tree: on Windows a child outlives its parent, and a test
 	// worker or esbuild process left running holds the project directory.
 }

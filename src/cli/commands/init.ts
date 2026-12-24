@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
-import { findVariantConfigPath } from "../../core/config/loader.js";
+import { findDecoyConfigPath } from "../../core/config/loader.js";
 import { detectProject } from "../../core/detection/project.js";
 import type { TaskScaffold } from "../../core/scaffold/config-template.js";
 import {
@@ -18,7 +18,7 @@ import { lines } from "../render/writer.js";
 import { getPrinter } from "../visuals/printer.js";
 import { confirm } from "../visuals/prompts.js";
 
-const CONFIG_FILENAME = "variant.config.ts";
+const CONFIG_FILENAME = "decoy.config.ts";
 
 function splitList(answer: string): string[] {
 	return answer
@@ -36,10 +36,10 @@ export interface InitActionOptions {
 	install?: boolean;
 	/** What to install in place of the published package: a tarball, a version. */
 	package?: string;
-	/** Write `variant.config.ts` for the task runner instead. */
+	/** Write `decoy.config.ts` for the task runner instead. */
 	tasks?: boolean;
 	/**
-	 * The version of variant that is running. It is what gets installed:
+	 * The version of decoy that is running. It is what gets installed:
 	 * under a registry tag such as `canary`, the bare package name would
 	 * resolve to `latest`, which is another program.
 	 */
@@ -47,9 +47,9 @@ export interface InitActionOptions {
 }
 
 /**
- * Set variant up in a repository: find out how it installs, tests and runs
- * CI, show the changes that wire variant in, and make them once confirmed.
- * After this nobody has to run a variant command.
+ * Set decoy up in a repository: find out how it installs, tests and runs
+ * CI, show the changes that wire decoy in, and make them once confirmed.
+ * After this nobody has to run a decoy command.
  */
 export async function registerInitAction(
 	opts: InitActionOptions = {},
@@ -84,7 +84,7 @@ export async function registerInitAction(
 			lines(
 				printer,
 				"",
-				"Nothing was changed. Run `variant init --yes` to apply these changes.",
+				"Nothing was changed. Run `decoy init --yes` to apply these changes.",
 			);
 			return;
 		}
@@ -98,12 +98,12 @@ export async function registerInitAction(
 	renderApplied(await applySetup(cwd, actions), actions);
 }
 
-/** `variant init --tasks`: the config the frozen task runner reads. */
+/** `decoy init --tasks`: the config the frozen task runner reads. */
 async function registerInitTasksAction(): Promise<void> {
 	const cwd = process.cwd();
 	const printer = getPrinter();
 
-	const existing = findVariantConfigPath(cwd);
+	const existing = findDecoyConfigPath(cwd);
 	if (existing) {
 		lines(
 			printer,
@@ -173,7 +173,7 @@ async function registerInitTasksAction(): Promise<void> {
 		lines(
 			printer,
 			"",
-			`Created ${CONFIG_FILENAME} — run \`variant doctor\` to verify.`,
+			`Created ${CONFIG_FILENAME} — run \`decoy doctor\` to verify.`,
 		);
 	} finally {
 		rl.close();

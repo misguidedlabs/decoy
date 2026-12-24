@@ -1,9 +1,9 @@
 # Config reference
 
-All configuration lives in `variant.config.ts` (or `.js` / `.mjs` / `.json`) at your project root. The config is loaded via [jiti](https://github.com/unjs/jiti), so TypeScript is supported without a build step. The JSON format (`variant.config.json`) is also accepted for environments where TypeScript is unavailable.
+All configuration lives in `decoy.config.ts` (or `.js` / `.mjs` / `.json`) at your project root. The config is loaded via [jiti](https://github.com/unjs/jiti), so TypeScript is supported without a build step. The JSON format (`decoy.config.json`) is also accepted for environments where TypeScript is unavailable.
 
 ```typescript
-import { defineConfig } from "@blzsky/variant";
+import { defineConfig } from "@msgd/decoy";
 
 export default defineConfig({ ... });
 ```
@@ -44,13 +44,13 @@ Only content-based hashing is supported. This field exists for forward compatibi
 | | |
 |-|-|
 | Type | `string` |
-| Default | `".variant/cache"` |
+| Default | `".decoy/cache"` |
 
 Directory where local cache entries are stored. Relative to the project root.
 
 ```typescript
 cache: {
-  directory: ".variant/cache",
+  directory: ".decoy/cache",
 },
 ```
 
@@ -132,7 +132,7 @@ Hint to the `pack-heavy` scheduler policy that this task should be scheduled bef
 | Type | `boolean` |
 | Default | `false` |
 
-Enable workspace / PackageGraph discovery. When `true`, variant discovers all workspace packages and auto-generates `<package-name>:<script>` tasks for each script in `workspace.scripts`.
+Enable workspace / PackageGraph discovery. When `true`, decoy discovers all workspace packages and auto-generates `<package-name>:<script>` tasks for each script in `workspace.scripts`.
 
 ### `workspace.scripts`
 
@@ -206,13 +206,13 @@ Controls how the event-driven scheduler orders task execution within a DAG level
 ## Full example
 
 ```typescript
-import { defineConfig } from "@blzsky/variant";
+import { defineConfig } from "@msgd/decoy";
 
 export default defineConfig({
   strategy: "adaptive",
 
   cache: {
-    directory: ".variant/cache",
+    directory: ".decoy/cache",
     ttlDays: 14,
   },
 

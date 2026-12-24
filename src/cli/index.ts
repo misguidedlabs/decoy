@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Command, Option } from "commander";
-import { VariantError } from "../core/errors.js";
+import { DecoyError } from "../core/errors.js";
 import type { ConcurrencyOpts } from "./parse-opts.js";
 import { parseConcurrency } from "./parse-opts.js";
 import { renderError, renderUnexpectedError } from "./render/error.js";
@@ -28,7 +28,7 @@ type GlobalVisualOptions = {
 const countFlag = (_value: string, previous: number) => previous + 1;
 
 const program = new Command()
-	.name("variant")
+	.name("decoy")
 	.description(
 		"Change intelligence and task orchestration for TypeScript monorepos",
 	)
@@ -272,16 +272,16 @@ program
 program
 	.command("init")
 	.description(
-		"Set variant up in this repository: detect how it is tested, show the changes, apply them",
+		"Set decoy up in this repository: detect how it is tested, show the changes, apply them",
 	)
 	.option("--dry-run", "show what would change and stop")
 	.option("-y, --yes", "apply without asking")
-	.option("--no-install", "do not install @blzsky/variant; print the command")
+	.option("--no-install", "do not install @msgd/decoy; print the command")
 	.option(
 		"--package <spec>",
 		"install this in place of the running version (a tarball path or a spec)",
 	)
-	.option("--tasks", "write variant.config.ts for the task runner instead")
+	.option("--tasks", "write decoy.config.ts for the task runner instead")
 	.action(
 		async (opts: {
 			dryRun?: boolean;
@@ -328,8 +328,8 @@ program
 		await registerEnvAction();
 	});
 
-// A reader that stops early (`variant impact --json | head`) closes the pipe
-// while variant is still writing, and the next write fails: EPIPE, or EOF on
+// A reader that stops early (`decoy impact --json | head`) closes the pipe
+// while decoy is still writing, and the next write fails: EPIPE, or EOF on
 // Windows. That is the reader's choice, not a failure, but Node's default is
 // to crash with a stack trace. Ignore it so the command still finishes with
 // its own exit code; later writes to the closed stream are dropped.
@@ -339,11 +339,11 @@ for (const stream of [process.stdout, process.stderr]) {
 	});
 }
 
-// The only place the process exits on error: typed VariantErrors are the
+// The only place the process exits on error: typed DecoyErrors are the
 // expected failure mode (exit 1); anything else escaped a typed path and is a
 // bug worth a distinct exit code (exit 2).
 program.parseAsync(process.argv).catch((err: unknown) => {
-	if (err instanceof VariantError) {
+	if (err instanceof DecoyError) {
 		renderError(err);
 		process.exit(1);
 	}

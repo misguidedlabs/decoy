@@ -22,7 +22,7 @@ import {
 
 const tmpDirs: string[] = [];
 function makeTmpDir(): string {
-	const dir = mkdtempSync(path.join(tmpdir(), "variant-symgraph-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-symgraph-"));
 	tmpDirs.push(dir);
 	return dir;
 }

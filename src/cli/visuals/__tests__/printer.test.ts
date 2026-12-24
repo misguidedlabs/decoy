@@ -44,7 +44,7 @@ describe("output gating", () => {
 		expect(err.chunks).toEqual(["b"]);
 	});
 
-	// -q once dropped stdout too, so `variant -q impact --json` printed nothing:
+	// -q once dropped stdout too, so `decoy -q impact --json` printed nothing:
 	// the same as -qq, and useless in a script.
 	it("keeps results on stdout but drops diagnostics in quiet mode", () => {
 		const out = fakeStream();
@@ -89,7 +89,7 @@ describe("progressEnabled", () => {
 	});
 
 	it("is true only in default mode on a TTY", () => {
-		vi.stubEnv("VARIANT_TEST_NO_CLI_PROGRESS", "");
+		vi.stubEnv("DECOY_TEST_NO_CLI_PROGRESS", "");
 		const tty = fakeStream(true).stream;
 		expect(new Printer("default", { stderr: tty }).progressEnabled).toBe(true);
 		expect(new Printer("verbose", { stderr: tty }).progressEnabled).toBe(false);
@@ -103,8 +103,8 @@ describe("progressEnabled", () => {
 		);
 	});
 
-	it("is suppressed by VARIANT_TEST_NO_CLI_PROGRESS", () => {
-		vi.stubEnv("VARIANT_TEST_NO_CLI_PROGRESS", "1");
+	it("is suppressed by DECOY_TEST_NO_CLI_PROGRESS", () => {
+		vi.stubEnv("DECOY_TEST_NO_CLI_PROGRESS", "1");
 		const tty = fakeStream(true).stream;
 		expect(new Printer("default", { stderr: tty }).progressEnabled).toBe(false);
 	});

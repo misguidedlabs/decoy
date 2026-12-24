@@ -1,10 +1,10 @@
 /**
  * @module
- * The {@link MutationBackend} behind `variant check`: StrykerJS, run in a
+ * The {@link MutationBackend} behind `decoy check`: StrykerJS, run in a
  * host process of its own so that a run can be stopped part-way, which
  * Stryker itself cannot do.
  *
- * Everything Stryker writes goes under `.variant/check-tmp/`, and this module
+ * Everything Stryker writes goes under `.decoy/check-tmp/`, and this module
  * removes it, the run's processes included, whichever way the run ends.
  */
 
@@ -37,18 +37,18 @@ import { EXCLUDED_MUTATORS } from "./protocol.js";
 
 /**
  * Stryker still plans a mutant of an excluded mutator, as Ignored. Leaving a
- * mutator out is variant's choice, not something to report, so those are
+ * mutator out is decoy's choice, not something to report, so those are
  * dropped here and only a user's own ignore comments show as ignored.
  */
 const EXCLUDED = new Set(EXCLUDED_MUTATORS);
 
-/** variant's Stryker plugins: the reporter, and one module per runner. */
+/** decoy's Stryker plugins: the reporter, and one module per runner. */
 export type PluginModules = Record<"reporter" | RunnerKind, string>;
 
 export interface StrykerBackendOptions {
 	/** The host script; defaults to the built `stryker-host.js` beside this file. */
 	hostPath?: string;
-	/** variant's plugin modules; default to the built ones beside this file. */
+	/** decoy's plugin modules; default to the built ones beside this file. */
 	plugins?: Partial<PluginModules>;
 	/** Node flags for the host, e.g. a TypeScript loader in tests. */
 	execArgv?: string[];
@@ -68,10 +68,10 @@ const KILL_WAIT_MS = 5_000;
  * message, so the log has arrived.
  */
 const OUTPUT_SETTLE_MS = 250;
-export const CHECK_TMP = path.join(".variant", "check-tmp");
+export const CHECK_TMP = path.join(".decoy", "check-tmp");
 
 const JEST_WITHOUT_COVERAGE =
-	"Jest could not record coverage for some test files: they run in a test environment variant cannot record coverage in, such as a custom one a `@jest-environment` comment names.";
+	"Jest could not record coverage for some test files: they run in a test environment decoy cannot record coverage in, such as a custom one a `@jest-environment` comment names.";
 
 // ------------------------------------------------------------ translation
 
@@ -182,7 +182,7 @@ const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
  * directory. What follows it is the file's path in the project.
  */
 const SANDBOX_PREFIX =
-	/(?:[A-Za-z]:)?[^\s'"`]*?[\\/]\.variant[\\/]check-tmp[\\/][^\\/\s]+[\\/]sandbox-[^\\/\s]+[\\/]/g;
+	/(?:[A-Za-z]:)?[^\s'"`]*?[\\/]\.decoy[\\/]check-tmp[\\/][^\\/\s]+[\\/]sandbox-[^\\/\s]+[\\/]/g;
 
 /** Names files where they are in the project, not inside the copy. */
 export function withoutSandbox(text: string): string {
@@ -238,9 +238,9 @@ export function hostEnvironment(
 	// The sandbox sits inside the repository; without this, git run there
 	// finds the real `.git` above it.
 	out["GIT_CEILING_DIRECTORIES"] = ceiling;
-	// variant's own Vitest adapter, if the config has it, must not predict
+	// decoy's own Vitest adapter, if the config has it, must not predict
 	// inside a run of mutants.
-	out["VARIANT_SHADOW"] = "0";
+	out["DECOY_SHADOW"] = "0";
 	return out;
 }
 
@@ -429,8 +429,8 @@ function startRun(
 
 	const root = path.join(request.cwd, CHECK_TMP);
 	const roots = projectRoots(request.cwd);
-	const variantDir = path.join(request.cwd, ".variant");
-	const createdVariantDir = !existsSync(variantDir);
+	const decoyDir = path.join(request.cwd, ".decoy");
+	const createdDecoyDir = !existsSync(decoyDir);
 	const runId = `${Date.now().toString(36)}-${process.pid}`;
 	let child: ChildProcess | undefined;
 	let stopping = false;
@@ -439,7 +439,7 @@ function startRun(
 	const cleanup = async (): Promise<void> => {
 		await removeRun(root, runId);
 		await removeIfEmpty(root, [".gitignore"]);
-		if (createdVariantDir) await removeIfEmpty(variantDir);
+		if (createdDecoyDir) await removeIfEmpty(decoyDir);
 	};
 
 	// The run's files, written before the host starts. Settles either way.
@@ -467,7 +467,7 @@ function startRun(
 		stopped ??= (async () => {
 			stopping = true;
 			// A stop while the files were still being written once cleaned up
-			// first, and the writes landed after it: `.variant/` stayed.
+			// first, and the writes landed after it: `.decoy/` stayed.
 			await prepared;
 			if (child !== undefined) {
 				killTree(child);
@@ -537,7 +537,7 @@ function startRun(
 				const coverageMeasured =
 					kept.length === 0 ||
 					kept.some((mutant) => mutant.coveredBy !== undefined);
-				// variant's Jest runner gives coverage of nothing as coverage, so
+				// decoy's Jest runner gives coverage of nothing as coverage, so
 				// none at all means it ran the baseline again without it.
 				if (!coverageMeasured && request.runner.kind === "jest") {
 					channel.push({ kind: "note", text: JEST_WITHOUT_COVERAGE });

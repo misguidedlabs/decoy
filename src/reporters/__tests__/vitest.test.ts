@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TestModule, Vitest } from "vitest/node";
 import type { FileResult, ShadowDeps } from "../shadow.js";
-import { variantReporter, variantReporters } from "../vitest.js";
+import { decoyReporter, decoyReporters } from "../vitest.js";
 
 function fakeVitest(watch: boolean): Vitest {
 	return {
@@ -47,7 +47,7 @@ function recording(): {
 describe("the Vitest adapter", () => {
 	it("starts a run when the tests start", async () => {
 		const record = recording();
-		const reporter = variantReporter({}, record.deps);
+		const reporter = decoyReporter({}, record.deps);
 
 		reporter.onInit?.(fakeVitest(false));
 		await reporter.onTestRunStart?.([]);
@@ -58,7 +58,7 @@ describe("the Vitest adapter", () => {
 
 	it("stays out of a watch session", async () => {
 		const record = recording();
-		const reporter = variantReporter({}, record.deps);
+		const reporter = decoyReporter({}, record.deps);
 
 		reporter.onInit?.(fakeVitest(true));
 		await reporter.onTestRunStart?.([]);
@@ -73,7 +73,7 @@ describe("the Vitest adapter", () => {
 
 	it("does not reconcile a run that was interrupted", async () => {
 		const record = recording();
-		const reporter = variantReporter({}, record.deps);
+		const reporter = decoyReporter({}, record.deps);
 
 		reporter.onInit?.(fakeVitest(false));
 		await reporter.onTestRunStart?.([]);
@@ -83,14 +83,14 @@ describe("the Vitest adapter", () => {
 	});
 });
 
-describe("variantReporters", () => {
+describe("decoyReporters", () => {
 	afterEach(() => {
 		vi.unstubAllEnvs();
 	});
 
 	it("is Vitest's default reporter and the adapter", () => {
 		vi.stubEnv("GITHUB_ACTIONS", "");
-		const reporters = variantReporters();
+		const reporters = decoyReporters();
 
 		expect(reporters).toHaveLength(2);
 		expect(reporters[0]).toBe("default");
@@ -102,9 +102,6 @@ describe("variantReporters", () => {
 	it("keeps the annotations Vitest adds by default on GitHub Actions", () => {
 		vi.stubEnv("GITHUB_ACTIONS", "true");
 
-		expect(variantReporters().slice(0, 2)).toEqual([
-			"default",
-			"github-actions",
-		]);
+		expect(decoyReporters().slice(0, 2)).toEqual(["default", "github-actions"]);
 	});
 });

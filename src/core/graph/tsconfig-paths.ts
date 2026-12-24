@@ -154,7 +154,7 @@ const CONFIG_IGNORE = [
 	"**/node_modules/**",
 	"**/dist/**",
 	".git/**",
-	".variant/**",
+	".decoy/**",
 ];
 
 /**

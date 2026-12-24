@@ -373,7 +373,7 @@ export function getDependents(
  * BFS over the reverse import graph: every file that is directly changed OR
  * transitively imports a changed file. The file-level analogue of
  * `computeAffectedPackages` in package-graph.ts — and the blast-radius
- * primitive for `variant impact`.
+ * primitive for `decoy impact`.
  */
 export function computeAffectedFiles(
 	changed: ReadonlySet<string>,
@@ -472,7 +472,7 @@ function patternBases(
 	}
 	if (bases.length > 0) return bases;
 
-	// A complete package name followed by `/` names a package variant does not
+	// A complete package name followed by `/` names a package decoy does not
 	// index. A prefix that stops inside the name could be any package at all.
 	const segments = prefix.split("/");
 	const nameLength = prefix.startsWith("@") ? 2 : 1;

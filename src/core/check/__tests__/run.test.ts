@@ -457,7 +457,7 @@ describe("runCheck", () => {
 		);
 
 		expect(result.notes).toEqual([
-			"src/q.ts changed while variant check ran; the report quotes it as it was when the run started.",
+			"src/q.ts changed while decoy check ran; the report quotes it as it was when the run started.",
 		]);
 		expect(result.mutants[0]?.original).toBe("total >= 100");
 	});

@@ -1,6 +1,6 @@
 /**
  * @module
- * What `variant init` does to GitHub Actions workflows: decide which ones run
+ * What `decoy init` does to GitHub Actions workflows: decide which ones run
  * tests, give their checkout the history a prediction needs, and write the
  * workflow that comments on pull requests.
  *
@@ -159,14 +159,14 @@ const INSTALL: Record<PackageManagerName, string> = {
 
 /**
  * How each package manager runs a binary that is already installed. None of
- * these fetch: `npx variant` without `--no` would download an unrelated
- * package named `variant` if the install step were ever removed.
+ * these fetch: `npx decoy` without `--no` would download an unrelated
+ * package named `decoy` if the install step were ever removed.
  */
 const EXEC: Record<PackageManagerName, string> = {
-	npm: "npx --no -- variant",
-	pnpm: "pnpm exec variant",
-	yarn: "yarn variant",
-	bun: "bun run variant",
+	npm: "npx --no -- decoy",
+	pnpm: "pnpm exec decoy",
+	yarn: "yarn decoy",
+	bun: "bun run decoy",
 };
 
 /** setup-node can cache these; it has no cache for bun. */
@@ -197,10 +197,10 @@ export function pullRequestWorkflow(
 					]
 				: [];
 	return [
-		"# Written by `variant init`. It keeps one comment on each pull request",
+		"# Written by `decoy init`. It keeps one comment on each pull request",
 		"# saying what the change affects. It is yours to edit.",
 		"",
-		"name: variant",
+		"name: decoy",
 		"",
 		"on:",
 		"  pull_request:",
@@ -213,7 +213,7 @@ export function pullRequestWorkflow(
 		"concurrency:",
 		// Split so the linter does not take a workflow expression for a
 		// template placeholder someone forgot the backticks on.
-		`  group: variant-$${"{{ github.event.pull_request.number }}"}`,
+		`  group: decoy-$${"{{ github.event.pull_request.number }}"}`,
 		"  cancel-in-progress: true",
 		"",
 		"jobs:",
@@ -223,7 +223,7 @@ export function pullRequestWorkflow(
 		"    steps:",
 		`      - uses: ${action("actions/checkout")}`,
 		"        with:",
-		"          # variant compares against the commit the branch started from.",
+		"          # decoy compares against the commit the branch started from.",
 		"          fetch-depth: 0",
 		"",
 		...setup,
@@ -246,7 +246,7 @@ export function pullRequestWorkflow(
 		'            const fs = require("node:fs");',
 		'            const body = fs.readFileSync("pr-report.md", "utf8");',
 		"            // The first line of every report; it marks the comment to update.",
-		'            const marker = "## Variant PR Report";',
+		'            const marker = "## Decoy PR Report";',
 		"            const { owner, repo } = context.repo;",
 		"            const issue_number = context.issue.number;",
 		"            const comments = await github.paginate(github.rest.issues.listComments, {",

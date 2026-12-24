@@ -25,7 +25,7 @@ function fakeStream(isTTY: boolean): {
 
 beforeEach(() => {
 	writeGlobalColorChoice("never");
-	vi.stubEnv("VARIANT_TEST_NO_CLI_PROGRESS", "");
+	vi.stubEnv("DECOY_TEST_NO_CLI_PROGRESS", "");
 });
 
 afterEach(() => {

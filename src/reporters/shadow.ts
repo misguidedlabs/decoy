@@ -5,7 +5,7 @@
  * runner's types.
  *
  * This runs inside someone else's test process, so its rules are not the
- * CLI's. It never throws and never sets an exit code: a failure in variant
+ * CLI's. It never throws and never sets an exit code: a failure in decoy
  * must not fail a suite. The prediction runs in a child process, so ts-morph
  * never loads beside the tests and a hang there cannot hold them up. And it
  * runs alongside the tests, not before them: nothing is skipped, so the tests
@@ -35,7 +35,7 @@ import { repositoryRoot, resolveCommit } from "../core/vcs/git.js";
 export interface ShadowOptions {
 	/**
 	 * Run outside CI too. By default the adapter is on only when `CI` is set
-	 * (or `VARIANT_SHADOW=1`): a local run is often one file, which makes a
+	 * (or `DECOY_SHADOW=1`): a local run is often one file, which makes a
 	 * poor reconciliation and a line of output nobody asked for.
 	 */
 	local?: boolean;
@@ -114,8 +114,8 @@ export function isEnabled(
 	options: ShadowOptions,
 	env: ShadowDeps["env"],
 ): boolean {
-	if (env["VARIANT_SHADOW"] === "0") return false;
-	if (options.local === true || env["VARIANT_SHADOW"] === "1") return true;
+	if (env["DECOY_SHADOW"] === "0") return false;
+	if (options.local === true || env["DECOY_SHADOW"] === "1") return true;
 	return inCi(env);
 }
 
@@ -137,8 +137,8 @@ export function summaryLines(
 				? `: ${count(summary.unselectedTests, "changed JavaScript test")} could not be selected`
 				: "";
 	const predicted = summary.selectAll
-		? `variant: selected all ${count(result.ranTests, "test file")}, because configuration changed.`
-		: `variant: predicted ${result.predictedRan} of ${count(result.ranTests, "test file")} (${summary.resolution}${why}).`;
+		? `decoy: selected all ${count(result.ranTests, "test file")}, because configuration changed.`
+		: `decoy: predicted ${result.predictedRan} of ${count(result.ranTests, "test file")} (${summary.resolution}${why}).`;
 
 	const failed = result.failedTests.length;
 	if (failed === 0) {
@@ -212,7 +212,7 @@ async function acquire(
 }
 
 /**
- * Outcomes are kept one per commit, and CI keeps `.variant/history` in a
+ * Outcomes are kept one per commit, and CI keeps `.decoy/history` in a
  * cache from run to run. Without this they would pile up there for good.
  */
 async function prune(dir: string, now: () => number): Promise<void> {
@@ -348,24 +348,24 @@ export function startShadow(
 				if (settled === "timeout") {
 					stop();
 					say([
-						`variant: skipped (the prediction did not finish within ${Math.round(timeoutMs / 1000)} s of the tests)`,
+						`decoy: skipped (the prediction did not finish within ${Math.round(timeoutMs / 1000)} s of the tests)`,
 					]);
 					return;
 				}
 				if (settled === null) return;
 				const { root, headSha, outcome } = settled;
 				if (outcome.kind === "none") {
-					say([`variant: no prediction (${outcome.reason})`]);
+					say([`decoy: no prediction (${outcome.reason})`]);
 					return;
 				}
 				if (outcome.kind === "failed") {
-					say([`variant: skipped (${outcome.reason})`]);
+					say([`decoy: skipped (${outcome.reason})`]);
 					return;
 				}
 
 				const result = await deps.reconcile(root, results, headSha);
 				if (result === null) {
-					say(["variant: skipped (the prediction was not recorded)"]);
+					say(["decoy: skipped (the prediction was not recorded)"]);
 					return;
 				}
 				const lines = summaryLines(outcome.summary, result);
@@ -379,7 +379,7 @@ export function startShadow(
 			} catch (error) {
 				stop();
 				say([
-					`variant: skipped (${error instanceof Error ? error.message : String(error)})`,
+					`decoy: skipped (${error instanceof Error ? error.message : String(error)})`,
 				]);
 			}
 		},
@@ -405,7 +405,7 @@ function firstLine(text: string): string {
 		text
 			.split("\n")
 			.map((line) => line.trim())
-			.find((line) => line !== "") ?? "variant impact failed"
+			.find((line) => line !== "") ?? "decoy impact failed"
 	);
 }
 
@@ -419,13 +419,13 @@ export function parsePrediction(
 	try {
 		parsed = JSON.parse(stdout) as ImpactJson;
 	} catch {
-		return { kind: "failed", reason: "variant impact printed no result" };
+		return { kind: "failed", reason: "decoy impact printed no result" };
 	}
 	if (parsed.prediction === null) {
 		return { kind: "none", reason: parsed.reason ?? "nothing to compare" };
 	}
 	if (parsed.tests === undefined) {
-		return { kind: "failed", reason: "variant impact printed no result" };
+		return { kind: "failed", reason: "decoy impact printed no result" };
 	}
 	return {
 		kind: "predicted",

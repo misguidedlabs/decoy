@@ -223,7 +223,7 @@ describe("assembleBlastRadius", () => {
 		);
 		expect(radius.affectedFiles).toEqual(["../shared/format.ts", "src/app.ts"]);
 		expect(radius.notes).toContain(
-			"1 changed file is outside the directory variant ran in and was not analyzed (../shared/format.ts)",
+			"1 changed file is outside the directory decoy ran in and was not analyzed (../shared/format.ts)",
 		);
 	});
 
@@ -243,7 +243,7 @@ describe("assembleBlastRadius", () => {
 			graph,
 		);
 		expect(radius.notes).toEqual([
-			"1 changed source file is not in variant's index (ignored by git, in a build directory, or too large) and was not analyzed (dist/built.ts)",
+			"1 changed source file is not in decoy's index (ignored by git, in a build directory, or too large) and was not analyzed (dist/built.ts)",
 		]);
 	});
 
@@ -419,7 +419,7 @@ describe("assembleBlastRadius", () => {
 			{ undiscoveredPackages: new Map([["@org/ui", "libs/ui"]]) },
 		);
 		expect(radius.notes).toEqual([
-			"1 changed file belongs to @org/ui, a local package variant did not find as a workspace package (libs/ui/src/index.ts); files importing it by name are not reached",
+			"1 changed file belongs to @org/ui, a local package decoy did not find as a workspace package (libs/ui/src/index.ts); files importing it by name are not reached",
 		]);
 		expect(radius.confidence).toBe(0.9);
 	});

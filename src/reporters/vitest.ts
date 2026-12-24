@@ -4,15 +4,15 @@
  * and holds no logic of its own; see `shadow.ts`.
  *
  * ```ts
- * import variant from "@blzsky/variant/vitest";
- * export default defineConfig({ test: { reporters: ["default", variant()] } });
+ * import decoy from "@msgd/decoy/vitest";
+ * export default defineConfig({ test: { reporters: ["default", decoy()] } });
  * ```
  *
  * or, in a config that sets no reporters of its own:
  *
  * ```ts
- * import { variantReporters } from "@blzsky/variant/vitest";
- * export default defineConfig({ test: { reporters: variantReporters() } });
+ * import { decoyReporters } from "@msgd/decoy/vitest";
+ * export default defineConfig({ test: { reporters: decoyReporters() } });
  * ```
  */
 
@@ -20,10 +20,10 @@ import type { Reporter, TestModule, Vitest } from "vitest/node";
 import type { ShadowDeps, ShadowOptions, ShadowRun } from "./shadow.js";
 import { shadowDeps, startShadow } from "./shadow.js";
 
-export type VariantReporterOptions = ShadowOptions;
+export type DecoyReporterOptions = ShadowOptions;
 
-export function variantReporter(
-	options: VariantReporterOptions = {},
+export function decoyReporter(
+	options: DecoyReporterOptions = {},
 	deps?: ShadowDeps,
 ): Reporter {
 	let root = process.cwd();
@@ -74,17 +74,17 @@ export function variantReporter(
 /**
  * Vitest's own default reporters with the adapter after them, for a config
  * that names none. Setting `reporters` replaces the defaults, and one of
- * them exists only on GitHub Actions: writing `["default", variant()]` into
+ * them exists only on GitHub Actions: writing `["default", decoy()]` into
  * such a config would quietly take the annotations off every pull request.
  */
-export function variantReporters(
-	options: VariantReporterOptions = {},
+export function decoyReporters(
+	options: DecoyReporterOptions = {},
 ): Array<string | Reporter> {
 	return [
 		"default",
 		...(process.env["GITHUB_ACTIONS"] === "true" ? ["github-actions"] : []),
-		variantReporter(options),
+		decoyReporter(options),
 	];
 }
 
-export default variantReporter;
+export default decoyReporter;

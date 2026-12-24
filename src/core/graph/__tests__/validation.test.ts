@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { ResolvedVariantConfig, TaskGraph } from "../../../types/index.js";
+import type { ResolvedDecoyConfig, TaskGraph } from "../../../types/index.js";
 import { ConfigError, CycleError } from "../../errors.js";
 import { buildGraph } from "../planner.js";
 import { validateTaskGraph } from "../validation.js";
 
-type Tasks = ResolvedVariantConfig["tasks"];
+type Tasks = ResolvedDecoyConfig["tasks"];
 
 function graphFor(tasks: Tasks): TaskGraph {
 	return buildGraph({
 		strategy: "adaptive",
-		cache: { mode: "content", directory: ".variant/cache" },
+		cache: { mode: "content", directory: ".decoy/cache" },
 		tasks,
 	});
 }

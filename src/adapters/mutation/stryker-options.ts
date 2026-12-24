@@ -1,6 +1,6 @@
 /**
  * @module
- * The options `variant check` runs Stryker with, built from the request
+ * The options `decoy check` runs Stryker with, built from the request
  * alone so that what each runner is given can be tested without running it.
  */
 
@@ -13,7 +13,7 @@ import type { RunnerKind } from "../../core/check/runner.js";
 import type { HostRequest } from "./protocol.js";
 import { EXCLUDED_MUTATORS } from "./protocol.js";
 
-/** Stryker's own runner for each test runner, resolved from variant's install. */
+/** Stryker's own runner for each test runner, resolved from decoy's install. */
 export const RUNNER_PACKAGES: Readonly<Record<RunnerKind, string>> = {
 	vitest: "@stryker-mutator/vitest-runner",
 	jest: "@stryker-mutator/jest-runner",
@@ -46,7 +46,7 @@ function runnerOptions(
 		return {
 			// Stryker's Jest runner with the environment resolved as Jest
 			// resolves it: see stryker-jest.ts.
-			testRunner: "variant-jest",
+			testRunner: "decoy-jest",
 			...(nodeArgs !== undefined && { testRunnerNodeArgs: nodeArgs }),
 			jest: {
 				projectType: "custom",
@@ -74,7 +74,7 @@ function runnerOptions(
 	return {
 		// Stryker's Vitest runner, made to count a test file that fails to
 		// load: see stryker-vitest.ts.
-		testRunner: "variant-vitest",
+		testRunner: "decoy-vitest",
 		vitest: {
 			// The whole configured suite in the baseline, so each mutant's
 			// tests come from measured coverage, not from Vitest's guess at
@@ -103,10 +103,10 @@ export function strykerOptions(
 		// beside Stryker's own package.
 		plugins: [context.runnerPlugin],
 		appendPlugins: request.plugins,
-		reporters: ["variant"],
+		reporters: ["decoy"],
 		tempDirName: request.tempDirName,
 		cleanTempDir: "always",
-		ignorePatterns: ["/.variant"],
+		ignorePatterns: ["/.decoy"],
 		fileLogLevel: logLevel("off"),
 		// Stryker names the failing baseline tests only in its log.
 		logLevel: logLevel("error"),

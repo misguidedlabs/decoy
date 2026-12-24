@@ -5,7 +5,7 @@ two npm packages — `antiscaler` (0.1.0 through 1.1.1) and then `linkctl`
 (2.0.0) — and their git tags are the bare `vx.y.z` form.
 
 Kept verbatim. The current series starts over at 0.1.0 under the package name
-`@blzsky/variant` and lives in [CHANGELOG.md](./CHANGELOG.md); because the two series reuse
+`@blzsky/variant`, since renamed `@msgd/decoy`, and lives in [CHANGELOG.md](./CHANGELOG.md); because the two series reuse
 the same version numbers, they are not merged.
 
 ## [2.0.0] - 2026-08-30
@@ -411,21 +411,21 @@ semver stability guarantee: no breaking changes in minor or patch releases.
   Bun / Deno), and framework (Next.js / Vite / generic).
 - Lazy command registration so `link --help` stays under 100 ms.
 
-[2.0.0]: https://github.com/saintparish4/variant/compare/v1.1.1...v2.0.0
-[1.1.1]: https://github.com/saintparish4/variant/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/saintparish4/variant/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/saintparish4/variant/compare/v0.9.3...v1.0.0
-[0.9.3]: https://github.com/saintparish4/variant/compare/v0.9.2...v0.9.3
-[0.9.2]: https://github.com/saintparish4/variant/compare/v0.9.1...v0.9.2
-[0.9.1]: https://github.com/saintparish4/variant/compare/v0.9.0...v0.9.1
-[0.9.0]: https://github.com/saintparish4/variant/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/saintparish4/variant/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/saintparish4/variant/compare/v0.5.1...v0.7.0
-[0.5.1]: https://github.com/saintparish4/variant/compare/v0.5.0...v0.5.1
-[0.5.0]: https://github.com/saintparish4/variant/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/saintparish4/variant/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/saintparish4/variant/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/saintparish4/variant/compare/v0.1.2...v0.2.0
-[0.1.2]: https://github.com/saintparish4/variant/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/saintparish4/variant/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/saintparish4/variant/releases/tag/v0.1.0
+[2.0.0]: https://github.com/misguidedlabs/decoy/compare/v1.1.1...v2.0.0
+[1.1.1]: https://github.com/misguidedlabs/decoy/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/misguidedlabs/decoy/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/misguidedlabs/decoy/compare/v0.9.3...v1.0.0
+[0.9.3]: https://github.com/misguidedlabs/decoy/compare/v0.9.2...v0.9.3
+[0.9.2]: https://github.com/misguidedlabs/decoy/compare/v0.9.1...v0.9.2
+[0.9.1]: https://github.com/misguidedlabs/decoy/compare/v0.9.0...v0.9.1
+[0.9.0]: https://github.com/misguidedlabs/decoy/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/misguidedlabs/decoy/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/misguidedlabs/decoy/compare/v0.5.1...v0.7.0
+[0.5.1]: https://github.com/misguidedlabs/decoy/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/misguidedlabs/decoy/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/misguidedlabs/decoy/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/misguidedlabs/decoy/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/misguidedlabs/decoy/compare/v0.1.2...v0.2.0
+[0.1.2]: https://github.com/misguidedlabs/decoy/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/misguidedlabs/decoy/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/misguidedlabs/decoy/releases/tag/v0.1.0

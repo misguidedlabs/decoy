@@ -1,5 +1,5 @@
 /**
- * Boundary: `variant check` meeting real git, a real StrykerJS and a real
+ * Boundary: `decoy check` meeting real git, a real StrykerJS and a real
  * Vitest or Jest, on a copy of `examples/check-demo` or its Jest twin. These
  * run the engine for real, so each takes seconds, not milliseconds.
  */
@@ -47,7 +47,7 @@ const backend = createStrykerBackend({
 		// Stryker's workers load the plugins too, and do not inherit execArgv.
 		NODE_OPTIONS: `--import ${import.meta.resolve("tsx")}`,
 		// pnpm's command shims point this at every package in its store, which
-		// a user running variant some other way does not have.
+		// a user running decoy some other way does not have.
 		NODE_PATH: "",
 	},
 });
@@ -55,7 +55,7 @@ const backend = createStrykerBackend({
 interface Demo {
 	runner: "vitest" | "jest";
 	example: string;
-	/** Linked into the copy's `node_modules` from variant's own install. */
+	/** Linked into the copy's `node_modules` from decoy's own install. */
 	packages: string[];
 	/** Committed before the change. */
 	setup: string[];
@@ -90,13 +90,7 @@ const JEST: Demo = {
 function git(dir: string, ...args: string[]): string {
 	return execFileSync(
 		"git",
-		[
-			"-c",
-			"user.name=variant",
-			"-c",
-			"user.email=variant@example.com",
-			...args,
-		],
+		["-c", "user.name=decoy", "-c", "user.email=decoy@example.com", ...args],
 		{ cwd: dir, encoding: "utf8" },
 	);
 }
@@ -188,7 +182,7 @@ function gitState(dir: string) {
 describe.each([
 	["Vitest", VITEST],
 	["Jest", JEST],
-])("variant check with %s", (_, demo) => {
+])("decoy check with %s", (_, demo) => {
 	it(
 		"reports the boundary mutation the tests did not notice",
 		async () => {
@@ -211,7 +205,7 @@ describe.each([
 				explanation:
 					"Changing >= to > went undetected. Review the behavior at total = 100.",
 			});
-			// Only the groups variant keeps: no block or string mutations.
+			// Only the groups decoy keeps: no block or string mutations.
 			expect(new Set(result.mutants.map((m) => m.mutator))).toEqual(
 				new Set(["ConditionalExpression", "EqualityOperator"]),
 			);
@@ -426,7 +420,7 @@ describe.each([
 			const result = await check(dir);
 
 			expect(gitState(dir)).toEqual(before);
-			expect(existsSync(path.join(dir, ".variant"))).toBe(false);
+			expect(existsSync(path.join(dir, ".decoy"))).toBe(false);
 			// A new file git does not track yet is mutated, not ignored.
 			expect(result.files).toContainEqual(
 				expect.objectContaining({ file: "src/draft.ts", untracked: true }),
@@ -474,7 +468,7 @@ describe.each([
 			for (const name of demo.packages) {
 				expect(existsSync(path.join(dir, "node_modules", name))).toBe(true);
 			}
-			expect(existsSync(path.join(dir, ".variant"))).toBe(false);
+			expect(existsSync(path.join(dir, ".decoy"))).toBe(false);
 		},
 		TIMEOUT,
 	);
@@ -528,7 +522,7 @@ describe.each([
 	);
 });
 
-describe("variant check with Jest only", () => {
+describe("decoy check with Jest only", () => {
 	/** Puts a `@jest-environment` comment at the top of the demo's test file. */
 	function withEnvironmentComment(dir: string, environment: string): void {
 		const file = path.join(dir, "src", "discount.test.ts");
@@ -573,7 +567,7 @@ describe("variant check with Jest only", () => {
 		async () => {
 			const dir = demoRepository(JEST);
 			// Jest's Node environment, loaded as a copy of its own: an
-			// environment variant has no way into.
+			// environment decoy has no way into.
 			writeFileSync(
 				path.join(dir, "env.js"),
 				[
@@ -612,7 +606,7 @@ describe("variant check with Jest only", () => {
 
 			expect(error).toBeInstanceOf(CheckRunnerError);
 			expect((error as CheckRunnerError).message).toMatch(/projects/);
-			expect(existsSync(path.join(dir, ".variant"))).toBe(false);
+			expect(existsSync(path.join(dir, ".decoy"))).toBe(false);
 		},
 		TIMEOUT,
 	);
@@ -634,7 +628,7 @@ describe("variant check with Jest only", () => {
 			expect((error as CheckRunnerError).message).toMatch(
 				/outside the package \(`rootDir`\)/,
 			);
-			expect(existsSync(path.join(dir, ".variant"))).toBe(false);
+			expect(existsSync(path.join(dir, ".decoy"))).toBe(false);
 		},
 		TIMEOUT,
 	);

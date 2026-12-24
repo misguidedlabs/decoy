@@ -198,7 +198,7 @@ export interface TraceBlastRadiusOptions {
 	packageGraph?: PackageGraph;
 	/** Task map (e.g. from the planner); matched by `<package>:` name prefix. */
 	tasks?: Record<string, TaskConfig>;
-	/** Where the persisted symbol graph lives. Default `.variant/graph/`. */
+	/** Where the persisted symbol graph lives. Default `.decoy/graph/`. */
 	graphDir?: string;
 	/** Reuse a prebuilt import graph (skips the symbol-graph update). */
 	importGraph?: ImportGraph;
@@ -418,13 +418,13 @@ export function assembleBlastRadius(
 	if (unindexed.length > 0) {
 		const one = unindexed.length === 1;
 		notes.add(
-			`${unindexed.length} changed source ${one ? "file is" : "files are"} not in variant's index (ignored by git, in a build directory, or too large) and ${one ? "was" : "were"} not analyzed (${listPaths(unindexed)})`,
+			`${unindexed.length} changed source ${one ? "file is" : "files are"} not in decoy's index (ignored by git, in a build directory, or too large) and ${one ? "was" : "were"} not analyzed (${listPaths(unindexed)})`,
 		);
 	}
 	if (outside.length > 0) {
 		const one = outside.length === 1;
 		notes.add(
-			`${outside.length} changed ${one ? "file is" : "files are"} outside the directory variant ran in and ${one ? "was" : "were"} not analyzed (${listPaths(outside)})`,
+			`${outside.length} changed ${one ? "file is" : "files are"} outside the directory decoy ran in and ${one ? "was" : "were"} not analyzed (${listPaths(outside)})`,
 		);
 	}
 
@@ -474,7 +474,7 @@ export function assembleBlastRadius(
 		if (inside.length > 0) {
 			const one = inside.length === 1;
 			notes.add(
-				`${inside.length} changed ${one ? "file belongs" : "files belong"} to ${name}, a local package variant did not find as a workspace package (${listPaths(inside)}); files importing it by name are not reached`,
+				`${inside.length} changed ${one ? "file belongs" : "files belong"} to ${name}, a local package decoy did not find as a workspace package (${listPaths(inside)}); files importing it by name are not reached`,
 			);
 		}
 	}

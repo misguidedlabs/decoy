@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 /**
- * variant's own adapter, on variant's own suite. Loaded from the build, by a
+ * decoy's own adapter, on decoy's own suite. Loaded from the build, by a
  * path the compiler does not follow: a fresh checkout runs tests before it
  * has a `dist/`, and must not fail to start over it. Without a build the
  * suite simply runs unobserved.
@@ -11,9 +11,9 @@ async function reporters(): Promise<unknown[] | undefined> {
 	try {
 		const built = new URL("./dist/vitest.js", import.meta.url).href;
 		const adapter = (await import(built)) as {
-			variantReporters: () => unknown[];
+			decoyReporters: () => unknown[];
 		};
-		return adapter.variantReporters();
+		return adapter.decoyReporters();
 	} catch {
 		return undefined;
 	}
@@ -25,7 +25,7 @@ export default defineConfig({
 	test: {
 		...(observed !== undefined && { reporters: observed as never }),
 		passWithNoTests: true,
-		// variant reads the pull request or push it is running in from these.
+		// decoy reads the pull request or push it is running in from these.
 		// Left set, every test that builds its own repository would be measured
 		// against the commits of the CI run the suite itself is part of.
 		env: {
@@ -34,8 +34,8 @@ export default defineConfig({
 			GITHUB_EVENT_PATH: "",
 			GITHUB_BASE_REF: "",
 			GITHUB_STEP_SUMMARY: "",
-			VARIANT_BASE: "",
-			VARIANT_SHADOW: "",
+			DECOY_BASE: "",
+			DECOY_SHADOW: "",
 			// Git for Windows ships `core.autocrlf=true` system-wide, and the
 			// repositories tests build have no .gitattributes: every `git add`
 			// warned "LF will be replaced by CRLF". Pinned off, through git's

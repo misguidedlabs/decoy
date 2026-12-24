@@ -7,7 +7,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!**/coverage", "!**/.variant/cache"]
+    "includes": ["**", "!**/dist", "!**/coverage", "!**/.decoy/cache"]
   },
   "formatter": {
     "enabled": true,

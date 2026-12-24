@@ -1,6 +1,6 @@
 import { defineConfig } from "./src/index.js";
 
-// variant dogfooding itself. Run `node dist/cli.js build` to typecheck + test
+// decoy dogfooding itself. Run `node dist/cli.js build` to typecheck + test
 // + bundle in one DAG:
 //
 //   build  →  typecheck

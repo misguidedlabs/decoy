@@ -24,7 +24,7 @@ async function git(cwd: string, ...args: string[]): Promise<void> {
 	await execa("git", [...IDENTITY, ...args], { cwd });
 }
 
-function variant(cwd: string, ...args: string[]) {
+function decoy(cwd: string, ...args: string[]) {
 	return execa("node", [cli, ...args], {
 		cwd,
 		reject: false,
@@ -98,7 +98,7 @@ describe.each([
 	let cwd: string;
 
 	beforeAll(async () => {
-		cwd = mkdtempSync(path.join(tmpdir(), "variant-check-e2e-"));
+		cwd = mkdtempSync(path.join(tmpdir(), "decoy-check-e2e-"));
 		cpSync(path.join(repo, "examples", demo.example), cwd, {
 			recursive: true,
 		});
@@ -136,7 +136,7 @@ describe.each([
 	});
 
 	it("names the boundary the tests miss, then sees it caught once a test checks it", async () => {
-		const missed = await variant(cwd, "check");
+		const missed = await decoy(cwd, "check");
 
 		expect(missed.exitCode).toBe(0);
 		expect(missed.stdout).toContain(
@@ -145,7 +145,7 @@ describe.each([
 		expect(missed.stdout).toContain("    - total >= 100");
 		expect(missed.stdout).toContain("    + total > 100");
 
-		const gated = await variant(cwd, "check", "--fail-on-survivors");
+		const gated = await decoy(cwd, "check", "--fail-on-survivors");
 		expect(gated.exitCode).toBe(1);
 
 		const test = path.join(cwd, "src", "discount.test.ts");
@@ -161,7 +161,7 @@ describe.each([
 			),
 		);
 
-		const caught = await variant(cwd, "check", "--fail-on-survivors");
+		const caught = await decoy(cwd, "check", "--fail-on-survivors");
 		expect(caught.exitCode).toBe(0);
 		expect(caught.stdout).toContain("were detected by the tests that ran.");
 		expect(caught.stdout).not.toContain("Undetected");

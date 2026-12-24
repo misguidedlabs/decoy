@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The suite runs variant's own adapter, which compares against an
+          # The suite runs decoy's own adapter, which compares against an
           # earlier commit.
           fetch-depth: 0
 
@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The suite runs variant's own adapter, which compares against an
+          # The suite runs decoy's own adapter, which compares against an
           # earlier commit.
           fetch-depth: 0
 
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The suite runs variant's own adapter, which compares against an
+          # The suite runs decoy's own adapter, which compares against an
           # earlier commit.
           fetch-depth: 0
 

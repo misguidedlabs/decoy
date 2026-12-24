@@ -272,7 +272,7 @@ const MAX_NOTE_NAMES = 3;
  * Where the import graph can be missing edges because workspace discovery or
  * alias reading came up short. Resolution treats a bare specifier it cannot
  * place as a third-party package, so a workspace package discovery missed, or
- * a `paths` alias from a tsconfig variant did not read, drops out of the graph
+ * a `paths` alias from a tsconfig decoy did not read, drops out of the graph
  * without a trace: changes to it reach none of its importers.
  *
  * Unlike `checkWorkspace` this covers every file, root included, and returns
@@ -323,7 +323,7 @@ export function workspaceBlindSpots(input: {
 	if (missingLocal.size > 0) {
 		const one = missingLocal.size === 1;
 		notes.push(
-			`${missingLocal.size} ${one ? "dependency" : "dependencies"} declared with a local protocol ${one ? "is not a workspace package" : "are not workspace packages"} variant found (${listNames(missingLocal)}); imports of ${one ? "it" : "them"} count as external, so a change to ${one ? "it" : "them"} reaches no importer`,
+			`${missingLocal.size} ${one ? "dependency" : "dependencies"} declared with a local protocol ${one ? "is not a workspace package" : "are not workspace packages"} decoy found (${listNames(missingLocal)}); imports of ${one ? "it" : "them"} count as external, so a change to ${one ? "it" : "them"} reaches no importer`,
 		);
 	}
 
@@ -344,7 +344,7 @@ export function workspaceBlindSpots(input: {
 	if (undeclared.size > 0) {
 		const one = undeclared.size === 1;
 		notes.push(
-			`${undeclared.size} bare import ${one ? "name is" : "names are"} neither workspace packages nor declared dependencies (${listNames(undeclared)}); if one is a workspace package variant did not find, or a tsconfig alias it did not read, a change behind it reaches no test`,
+			`${undeclared.size} bare import ${one ? "name is" : "names are"} neither workspace packages nor declared dependencies (${listNames(undeclared)}); if one is a workspace package decoy did not find, or a tsconfig alias it did not read, a change behind it reaches no test`,
 		);
 	}
 

@@ -7,8 +7,8 @@ roadmap.txt
 dist/
 *.tsbuildinfo
 
-# variant cache (plan: content cache lives under project)
-.variant/
+# decoy cache (plan: content cache lives under project)
+.decoy/
 .cursor/
 .claude/
 

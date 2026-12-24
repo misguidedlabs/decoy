@@ -4,7 +4,7 @@ import os from "node:os";
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 import type {
-	ResolvedVariantConfig,
+	ResolvedDecoyConfig,
 	TaskConfig,
 	TaskGraph,
 	TaskProvenance,
@@ -30,7 +30,7 @@ export interface RunOptions {
 	cwd: string;
 	cacheDir: string;
 	pm: string;
-	config: ResolvedVariantConfig;
+	config: ResolvedDecoyConfig;
 	tasks: Record<string, TaskConfig>;
 	concurrency?: number;
 	/** When true, use event-driven scheduling instead of level-based waves. */

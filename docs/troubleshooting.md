@@ -4,14 +4,14 @@
 
 **Cause:** The `inputs` array for a task is empty or the glob doesn't match any files.
 
-**Fix:** Verify the globs match your source files. variant uses `fast-glob` internally and ignores `node_modules/`, `.git/`, and `.variant/`. Use `find` to approximate the same check:
+**Fix:** Verify the globs match your source files. decoy uses `fast-glob` internally and ignores `node_modules/`, `.git/`, and `.decoy/`. Use `find` to approximate the same check:
 
 ```bash
 # macOS / Linux
 find src -type f
 
-# The exact pattern variant uses (excludes node_modules, .git, .variant):
-find . -path ./node_modules -prune -o -path ./.git -prune -o -path ./.variant -prune -o -name '*.ts' -print
+# The exact pattern decoy uses (excludes node_modules, .git, .decoy):
+find . -path ./node_modules -prune -o -path ./.git -prune -o -path ./.decoy -prune -o -name '*.ts' -print
 ```
 
 Then check your config:
@@ -28,22 +28,22 @@ An empty `inputs: []` means the task never hashes — it will always be a cache 
 
 ---
 
-## 2. `variant: command not found`
+## 2. `decoy: command not found`
 
-**Cause:** The binary isn't on PATH. variant is installed as a local dev dependency.
+**Cause:** The binary isn't on PATH. decoy is installed as a local dev dependency.
 
-**Fix:** Run it through `npx` with the package name (never `npx variant`, which fetches an unrelated package):
+**Fix:** Run it through `npx` with the package name (never `npx decoy`, which fetches an unrelated package):
 
 ```bash
-npx @blzsky/variant build
+npx @msgd/decoy build
 ```
 
-Or add a script to `package.json`, where the local `variant` binary is on PATH:
+Or add a script to `package.json`, where the local `decoy` binary is on PATH:
 
 ```json
 {
   "scripts": {
-    "build:cached": "variant build"
+    "build:cached": "decoy build"
   }
 }
 ```
@@ -52,9 +52,9 @@ Or add a script to `package.json`, where the local `variant` binary is on PATH:
 
 ## 3. Config file not found
 
-**Cause:** variant looks for `variant.config.ts`, `variant.config.mjs`, `variant.config.js`, or `variant.config.json`, in that order, in the current working directory.
+**Cause:** decoy looks for `decoy.config.ts`, `decoy.config.mjs`, `decoy.config.js`, or `decoy.config.json`, in that order, in the current working directory.
 
-**Fix:** Create the config with `variant init --tasks`, or check you're running from the project root. Only the task runner (`build`, `run`, `insight`) needs a config; `impact`, `pr` and `workspace check` work without one.
+**Fix:** Create the config with `decoy init --tasks`, or check you're running from the project root. Only the task runner (`build`, `run`, `insight`) needs a config; `impact`, `pr` and `workspace check` work without one.
 
 ---
 
@@ -70,12 +70,12 @@ workspace: {
 }
 ```
 
-variant looks for, in order:
+decoy looks for, in order:
 - `pnpm-workspace.yaml` (pnpm)
 - `package.json` `workspaces` field (npm / Yarn)
 - the directories `packages/*`, `apps/*` and `services/*`
 
-A package directory also needs a `package.json` with a `name`. Run `variant env` to see what was detected.
+A package directory also needs a `package.json` with a `name`. Run `decoy env` to see what was detected.
 
 ---
 
@@ -92,7 +92,7 @@ git: {
 },
 ```
 
-Run `git diff --name-only origin/main` manually to verify the diff is what you expect — this is the exact command variant runs internally with that `baseRef`.
+Run `git diff --name-only origin/main` manually to verify the diff is what you expect — this is the exact command decoy runs internally with that `baseRef`.
 
 ---
 
@@ -100,11 +100,11 @@ Run `git diff --name-only origin/main` manually to verify the diff is what you e
 
 **Cause:** The package's `package.json` doesn't declare the changed package as a dependency, so the cascade doesn't reach it.
 
-**Fix:** Ensure the dependent package lists the changed package in `dependencies` or `devDependencies` in its own `package.json`. variant's cascade walks workspace dependency edges, not just `dependsOn` in the task graph.
+**Fix:** Ensure the dependent package lists the changed package in `dependencies` or `devDependencies` in its own `package.json`. decoy's cascade walks workspace dependency edges, not just `dependsOn` in the task graph.
 
 ---
 
-## 7. `variant doctor` reports a validation error
+## 7. `decoy doctor` reports a validation error
 
 **Cause:** The config failed Zod validation, usually due to an unknown task referenced in `dependsOn` or a typo in a field name.
 
@@ -121,7 +121,7 @@ Check that every task name in `dependsOn` matches a key in `tasks`.
 
 ## 8. A failure prints "ran because:" — what is it telling me?
 
-When a task fails, variant adds a short block explaining why that task was selected to run:
+When a task fails, decoy adds a short block explaining why that task was selected to run:
 
 ```
 [TASK_EXECUTION_ERROR] Task "web:build" failed with exit code 1
@@ -162,7 +162,7 @@ Locally, the default `--base HEAD~1` fails the same way in a repository with a s
 - uses: actions/checkout@v7
   with:
     fetch-depth: 0
-- run: npx --yes @blzsky/variant pr check --base origin/main
+- run: npx --yes @msgd/decoy pr check --base origin/main
 ```
 
 Locally, `git rev-parse --verify <ref>` confirms a ref exists. The [example workflows](../examples/github-actions) are set up correctly. See [Refs and diffs](./cli-reference.md#refs-and-diffs) for how each command compares.
@@ -179,9 +179,9 @@ Locally, `git rev-parse --verify <ref>` confirms a ref exists. The [example work
 
 ## Still stuck?
 
-Run `variant doctor` — it checks the most common issues automatically. If the problem persists, open an issue at [github.com/saintparish4/variant](https://github.com/saintparish4/variant/issues) with the output of:
+Run `decoy doctor` — it checks the most common issues automatically. If the problem persists, open an issue at [github.com/misguidedlabs/decoy](https://github.com/misguidedlabs/decoy/issues) with the output of:
 
 ```bash
-variant doctor
-variant env
+decoy doctor
+decoy env
 ```

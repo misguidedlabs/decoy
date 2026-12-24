@@ -1,6 +1,6 @@
 /**
  * @module
- * What `variant check` compares the working tree against.
+ * What `decoy check` compares the working tree against.
  *
  * Before committing, the change is what is not committed yet, so a dirty
  * tree is measured against HEAD. A clean branch is measured from where it

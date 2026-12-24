@@ -1,5 +1,5 @@
 {
-  "name": "@blzsky/variant",
+  "name": "@msgd/decoy",
   "version": "0.3.0-canary.2",
   "description": "Change intelligence for TypeScript monorepos — AST-level blast radius, test impact, and a cached task DAG",
   "type": "module",
@@ -22,7 +22,7 @@
     }
   },
   "bin": {
-    "variant": "dist/cli.js"
+    "decoy": "dist/cli.js"
   },
   "files": [
     "dist"
@@ -65,15 +65,15 @@
     "caching",
     "dag"
   ],
-  "author": "Bluesky Labs",
+  "author": "Misguided Labs",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/saintparish4/variant.git"
+    "url": "git+https://github.com/misguidedlabs/decoy.git"
   },
-  "homepage": "https://github.com/saintparish4/variant#readme",
+  "homepage": "https://github.com/misguidedlabs/decoy#readme",
   "bugs": {
-    "url": "https://github.com/saintparish4/variant/issues"
+    "url": "https://github.com/misguidedlabs/decoy/issues"
   },
   "dependencies": {
     "@stryker-mutator/api": "10.0.0",

@@ -109,7 +109,7 @@ export function filesThatDidNotLoad(runner: TestRunner): FailedTestResult[] {
 		.map((file) => {
 			const name = file.name ?? file.filepath ?? "a test file";
 			return {
-				id: `${name}#variant-load`,
+				id: `${name}#decoy-load`,
 				name: `${name}${LOAD_FAILURE_SUFFIX}`,
 				status: TestStatus.Failed,
 				failureMessage:
@@ -160,7 +160,7 @@ createVitestRunner.inject = tokens(commonTokens.injector);
 export const strykerPlugins = [
 	declareFactoryPlugin(
 		PluginKind.TestRunner,
-		"variant-vitest",
+		"decoy-vitest",
 		createVitestRunner,
 	),
 ];

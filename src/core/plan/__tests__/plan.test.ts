@@ -191,7 +191,7 @@ describe("the verification plan", () => {
 		});
 	});
 
-	// The pull request that adopts variant once opened with `.gitignore`
+	// The pull request that adopts decoy once opened with `.gitignore`
 	// above the lockfile and every source file.
 	it("leaves repository housekeeping unrated, and out of what is not verified", () => {
 		const plan = planFor([
