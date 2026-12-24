@@ -67,6 +67,37 @@ jobs:
       - name: Test
         run: pnpm run test:run
 
+  # `check` runs with the Vitest a project already has. The lockfile holds the
+  # version the suite is developed on; this job runs it on the next major.
+  test-vitest-5:
+    name: Test / Vitest 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The suite runs decoy's own adapter, which compares against an
+          # earlier commit.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Use Vitest 5
+        run: pnpm add -D vitest@^5 @vitest/coverage-v8@^5
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Test
+        run: pnpm run test:run
+
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
