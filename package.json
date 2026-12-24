@@ -1,7 +1,7 @@
 {
   "name": "@msgd/decoy",
   "version": "0.1.0",
-  "description": "Change intelligence for TypeScript monorepos — AST-level blast radius, test impact, and a cached task DAG",
+  "description": "Would your tests notice if the code you just changed were wrong? decoy check mutates the lines a change touches, runs your tests against each mutation, and reports the ones nobody noticed. Built on StrykerJS, for Vitest and Jest.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

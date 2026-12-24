@@ -27,8 +27,8 @@ after seeing results.
 ## Results
 
 Last updated 2026-10-06. The decoy rows were measured on 2026-09-29 with
-decoy at `9e96901` (after 0.2.1); the pyra row on 2026-10-06 with 0.2.1 from
-npm. Both predate the rename: those are versions of `@blzsky/variant`.
+decoy at `9e96901`; the pyra row on 2026-10-06 with the release then on npm.
+Both predate 0.1.0.
 
 | Repository | Source | Runs | Runs with failures | Failed test files | False skips | Median skip | Select-all |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -68,7 +68,8 @@ suite does not run: integration tests that need a database, and browser specs.
 The skip rate above is measured against the 7. The workflow did not run there
 as shipped; the changes it needed became
 [`impact-shadow-workspace.yml`](../examples/github-actions/impact-shadow-workspace.yml),
-and the same run found that 0.2.1 indexes each package's `node_modules`.
+and the same run found that the release it used indexed each package's
+`node_modules`.
 
 **What is missing.** Two repositories, both the maintainer's own, and no pull
 request from anyone else. Four failures are not a rate. The next targets are

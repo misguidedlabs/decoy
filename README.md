@@ -32,11 +32,8 @@ It works on the first run, with no history and no config. It looks at what you
 have not committed yet, staged or not, and leaves your working tree exactly as
 it was.
 
-> **Status**: under construction. `@msgd/decoy` is not on npm yet; its first
-> release will be 0.1.0, and until then the install commands below find
-> nothing. The project was `@blzsky/variant` up to 0.3.0-canary.1
-> ([its changelog](./CHANGELOG-variant.md)). It is `0.x`: any minor release
-> can break, and every break is in the [CHANGELOG](./CHANGELOG.md).
+> **Status**: `0.x`. Any minor release can break, and every break is in the
+> [CHANGELOG](./CHANGELOG.md).
 
 ## Install
 
@@ -145,11 +142,6 @@ change affects, which tests reach it and why, and what no test reaches. This is
 what `decoy init` sets up. It predates `check`, and works as it did.
 
 ### Setting up
-
-```bash
-npx @msgd/decoy init            # shows the changes, asks, then applies
-npx @msgd/decoy init --dry-run  # only look
-```
 
 ```bash
 npx @msgd/decoy init            # shows the changes, asks, then applies
