@@ -4,9 +4,11 @@ Releases published before the project was renamed to variant. These shipped as
 two npm packages — `antiscaler` (0.1.0 through 1.1.1) and then `linkctl`
 (2.0.0) — and their git tags are the bare `vx.y.z` form.
 
-Kept verbatim. The current series starts over at 0.1.0 under the package name
-`@blzsky/variant`, since renamed `@msgd/decoy`, and lives in [CHANGELOG.md](./CHANGELOG.md); because the two series reuse
-the same version numbers, they are not merged.
+Kept verbatim. The series that followed started over at 0.1.0 under the package
+name `@blzsky/variant` and is in [CHANGELOG-variant.md](./CHANGELOG-variant.md).
+The current one started over again as `@msgd/decoy` and lives in
+[CHANGELOG.md](./CHANGELOG.md). Because the three series reuse the same version
+numbers, they are not merged.
 
 ## [2.0.0] - 2026-08-30
 

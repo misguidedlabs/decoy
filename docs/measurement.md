@@ -28,7 +28,7 @@ after seeing results.
 
 Last updated 2026-10-06. The decoy rows were measured on 2026-09-29 with
 decoy at `9e96901` (after 0.2.1); the pyra row on 2026-10-06 with 0.2.1 from
-npm. Both predate the rename: the package was then `@blzsky/variant`.
+npm. Both predate the rename: those are versions of `@blzsky/variant`.
 
 | Repository | Source | Runs | Runs with failures | Failed test files | False skips | Median skip | Select-all |
 |---|---|---:|---:|---:|---:|---:|---:|

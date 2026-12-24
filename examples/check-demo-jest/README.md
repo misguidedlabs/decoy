@@ -7,7 +7,7 @@ takes about a minute, most of it installing.
 ```bash
 cp -r examples/check-demo-jest /tmp/check-demo-jest && cd /tmp/check-demo-jest
 npm install
-npm install -D @msgd/decoy@canary
+npm install -D @msgd/decoy
 
 git init -q
 git add .gitignore package.json babel.config.js && git commit -qm "project setup"

@@ -32,18 +32,18 @@ It works on the first run, with no history and no config. It looks at what you
 have not committed yet, staged or not, and leaves your working tree exactly as
 it was.
 
-> **Status**: `0.x`. `decoy check` is published as a canary,
-> `0.3.0-canary.2`, under the `canary` tag: install `@msgd/decoy@canary`.
-> The package was `@blzsky/variant` up to 0.3.0-canary.1; nothing older is
-> published under this name. Any minor release can break, and every break is
-> in the [CHANGELOG](./CHANGELOG.md).
+> **Status**: under construction. `@msgd/decoy` is not on npm yet; its first
+> release will be 0.1.0, and until then the install commands below find
+> nothing. The project was `@blzsky/variant` up to 0.3.0-canary.1
+> ([its changelog](./CHANGELOG-variant.md)). It is `0.x`: any minor release
+> can break, and every break is in the [CHANGELOG](./CHANGELOG.md).
 
 ## Install
 
 decoy needs Node 22 or newer, a git repository, and Vitest (4.1 is tested; 5.0 has been tried) or Jest (30 is tested; 29.3 or newer).
 
 ```bash
-npm install -D @msgd/decoy@canary
+npm install -D @msgd/decoy
 ```
 
 Install it in the package whose code you change, beside its test runner; the

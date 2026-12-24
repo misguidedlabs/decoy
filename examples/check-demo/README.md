@@ -6,7 +6,7 @@ boundary. It takes about a minute, most of it installing.
 ```bash
 cp -r examples/check-demo /tmp/check-demo && cd /tmp/check-demo
 npm install
-npm install -D @msgd/decoy@canary
+npm install -D @msgd/decoy
 
 git init -q
 git add .gitignore package.json vitest.config.ts && git commit -qm "project setup"

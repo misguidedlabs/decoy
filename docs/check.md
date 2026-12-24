@@ -32,8 +32,7 @@ From the package whose code you changed:
 npx @msgd/decoy check
 ```
 
-`check` is published as a canary: install it with
-`npm install -D @msgd/decoy@canary`.
+Install it with `npm install -D @msgd/decoy`.
 
 ```
 Compared with HEAD (your staged and unstaged changes).

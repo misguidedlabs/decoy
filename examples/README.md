@@ -34,7 +34,7 @@ on a `report.json` left behind by a local run.
 
 They run `npx --yes @msgd/decoy`, which fetches the latest release on each
 run. decoy is `0.x` and can break in a minor release, so pin a version for
-reproducible CI: `npx --yes @msgd/decoy@0.3.0-canary.2`.
+reproducible CI: `npx --yes @msgd/decoy@0.1.0`.
 
 The two workflows that diff (`pr-report.yml`, `impact-shadow.yml`) check out
 with `fetch-depth: 0` and pass the target branch as `origin/<branch>`. Both
