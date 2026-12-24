@@ -245,9 +245,12 @@ describe.each([
 			const error = await check(dir).catch((caught: unknown) => caught);
 
 			expect(error).toBeInstanceOf(BaselineFailedError);
+			// Vitest 5 joins a suite and its test with " > ", where 4 used a space.
 			expect((error as BaselineFailedError).failingTests).toEqual([
 				expect.objectContaining({
-					name: "qualifiesForDiscount rejects a small order",
+					name: expect.stringMatching(
+						/^qualifiesForDiscount(?: > | )rejects a small order$/,
+					),
 				}),
 			]);
 		},

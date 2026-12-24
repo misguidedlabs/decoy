@@ -12,7 +12,7 @@ and what it cannot tell you.
 | | Supported and tested | Not supported |
 |---|---|---|
 | Node | 22, 24 | 20 and older |
-| Test runner | Vitest 4.1 (tested in CI) and 5.0 (tried on 5.0.3, not in CI yet), one config, threads pool (the default) | Vitest browser mode |
+| Test runner | Vitest 4.1 and 5.1 (both tested in CI), one config, threads pool (the default) | Vitest browser mode |
 | | Jest 30 (tested in CI) and 29.3 or newer (tried on 29.7), one config, the project's own transform (tried with babel-jest, ts-jest and `next/jest`) | A Jest config with `projects`; Jest before 29.3 |
 | TypeScript | 5, 6 and 7 (on 7, a tsconfig `extends` outside the package is not adjusted for the copy) | |
 | Code | TypeScript source (`.ts`, `.tsx`, `.mts`, `.cts`) | JavaScript, declaration files |

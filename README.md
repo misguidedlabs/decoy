@@ -37,7 +37,7 @@ it was.
 
 ## Install
 
-decoy needs Node 22 or newer, a git repository, and Vitest (4.1 is tested; 5.0 has been tried) or Jest (30 is tested; 29.3 or newer).
+decoy needs Node 22 or newer, a git repository, and Vitest (4.1 and 5.1 are tested) or Jest (30 is tested; 29.3 or newer).
 
 ```bash
 npm install -D @msgd/decoy

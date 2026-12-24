@@ -133,6 +133,36 @@ describe("withLoadFailures", () => {
 		).toBe(passing);
 	});
 
+	it("reads an error over a file that did not load as a failing baseline", () => {
+		const errored: DryRunResult = {
+			status: DryRunStatus.Error,
+			errorMessage:
+				"An error occurred outside of a test run: /repo/src/broken.test.ts: Cannot find module './missing'",
+		};
+
+		const result = withLoadFailures(
+			errored,
+			runnerWith([
+				{
+					name: "src/broken.test.ts",
+					filepath: "/repo/src/broken.test.ts",
+					result: { errors: [{ message: "Cannot find module './missing'" }] },
+				},
+			]),
+		);
+
+		expect(result).toEqual({
+			status: DryRunStatus.Complete,
+			tests: [
+				expect.objectContaining({
+					name: `src/broken.test.ts${LOAD_FAILURE_SUFFIX}`,
+					status: TestStatus.Failed,
+					failureMessage: "Cannot find module './missing'",
+				}),
+			],
+		});
+	});
+
 	it("leaves a run that already errored as it was", () => {
 		const errored: DryRunResult = {
 			status: DryRunStatus.Error,
