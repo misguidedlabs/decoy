@@ -6,6 +6,14 @@ export default defineConfig([
 			index: "src/index.ts",
 			cli: "src/cli/index.ts",
 			vitest: "src/reporters/vitest.ts",
+			// `decoy check` runs Stryker in a process of its own, and Stryker
+			// loads decoy's plugins by path; all are found beside the CLI. A
+			// runner's plugin is a module of its own: Stryker loads every plugin
+			// module in each worker, and a Jest package has no Vitest to load.
+			"stryker-host": "src/adapters/mutation/stryker-host.ts",
+			"stryker-reporter": "src/adapters/mutation/stryker-reporter.ts",
+			"stryker-vitest": "src/adapters/mutation/stryker-vitest.ts",
+			"stryker-jest": "src/adapters/mutation/stryker-jest.ts",
 		},
 		format: ["esm"],
 		dts: true,
@@ -13,7 +21,7 @@ export default defineConfig([
 		// what the other had just written. `pnpm build` empties dist/ first.
 		clean: false,
 		shims: false,
-		target: "node20",
+		target: "node22",
 	},
 	// A test config is loaded by its runner, and in a package without
 	// `"type": "module"` Vite bundles it as CommonJS and `require`s what it
@@ -26,6 +34,6 @@ export default defineConfig([
 		clean: false,
 		// `import.meta.url` locates the CLI beside this file.
 		shims: true,
-		target: "node20",
+		target: "node22",
 	},
 ]);

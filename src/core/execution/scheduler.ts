@@ -6,7 +6,7 @@
  */
 
 import type {
-	ResolvedVariantConfig,
+	ResolvedDecoyConfig,
 	TaskConfig,
 	TaskGraph,
 } from "../../types/index.js";
@@ -120,7 +120,7 @@ export async function runScheduled(
  *   "auto" / absent — no ordering imposed
  */
 export function priorityFromConfig(
-	config: ResolvedVariantConfig,
+	config: ResolvedDecoyConfig,
 	tasks: Record<string, TaskConfig>,
 ): ((task: string) => number) | undefined {
 	const policy = config.scheduler?.policy;

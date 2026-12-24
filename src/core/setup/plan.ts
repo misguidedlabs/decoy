@@ -1,6 +1,6 @@
 /**
  * @module
- * Turns what `discover.ts` found into the changes `variant init` proposes.
+ * Turns what `discover.ts` found into the changes `decoy init` proposes.
  * Nothing is written here: every change is a value the command can show
  * before it is applied.
  */
@@ -39,9 +39,9 @@ export interface PlanOptions {
 	install?: boolean;
 }
 
-export const PACKAGE_NAME = "@blzsky/variant";
+export const PACKAGE_NAME = "@msgd/decoy";
 const NEW_CONFIG = "vitest.config.mts";
-export const PULL_REQUEST_WORKFLOW = ".github/workflows/variant.yml";
+export const PULL_REQUEST_WORKFLOW = ".github/workflows/decoy.yml";
 
 const ADD_DEV: Record<PackageManagerName, string[]> = {
 	npm: ["npm", "install", "--save-dev"],
@@ -73,8 +73,8 @@ export function installCommand(
 }
 
 function withIgnoreEntry(gitignore: string | null): string {
-	if (gitignore === null || gitignore === "") return ".variant/\n";
-	return `${gitignore}${gitignore.endsWith("\n") ? "" : "\n"}.variant/\n`;
+	if (gitignore === null || gitignore === "") return ".decoy/\n";
+	return `${gitignore}${gitignore.endsWith("\n") ? "" : "\n"}.decoy/\n`;
 }
 
 async function readText(file: string): Promise<string | null> {
@@ -97,7 +97,7 @@ export async function planSetup(
 			{
 				kind: "note",
 				lines: [
-					"No package.json here. Run `variant init` in the directory that has one.",
+					"No package.json here. Run `decoy init` in the directory that has one.",
 				],
 			},
 		];
@@ -185,7 +185,7 @@ export async function planSetup(
 			kind: "note",
 			lines: [
 				"Turborepo passes a task only the environment variables it is told about.",
-				'To switch the adapter with VARIANT_SHADOW, or point it with VARIANT_BASE, add "VARIANT_*" to `globalPassThroughEnv` in turbo.json.',
+				'To switch the adapter with DECOY_SHADOW, or point it with DECOY_BASE, add "DECOY_*" to `globalPassThroughEnv` in turbo.json.',
 			],
 		});
 	}
@@ -213,14 +213,14 @@ export async function planSetup(
 		});
 	}
 
-	if (!facts.ignoresVariantDir) {
+	if (!facts.ignoresDecoyDir) {
 		const before = await readText(path.join(cwd, ".gitignore"));
 		actions.push({
 			kind: "write",
 			file: ".gitignore",
 			before,
 			after: withIgnoreEntry(before),
-			reason: "variant keeps its index and history in .variant/",
+			reason: "decoy keeps its index and history in .decoy/",
 		});
 	}
 

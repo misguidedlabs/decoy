@@ -21,6 +21,6 @@ export const reportPluginError: PluginErrorHook = (
 	const detail = err instanceof Error ? err.message : String(err);
 	errorLines(
 		getPrinter(),
-		`${colors.yellow("[variant plugin]")} ${where} threw: ${detail}`,
+		`${colors.yellow("[decoy plugin]")} ${where} threw: ${detail}`,
 	);
 };

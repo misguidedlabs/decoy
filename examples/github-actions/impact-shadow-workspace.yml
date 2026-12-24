@@ -2,10 +2,6 @@
 # a run writes one report per package instead of one at the root. For a single
 # package, or a root-level Vitest, use impact-shadow.yml.
 #
-# Needs a variant release newer than 0.2.1. Up to 0.2.1, `impact` indexes every
-# package's node_modules and may not finish after an install, `impact verify`
-# takes a single report, and `impact --head-sha` does not exist.
-#
 # Copy to .github/workflows/impact-shadow.yml. Assumes pnpm, packages under
 # packages/ and apps/, and a `test` script in each tested package that runs
 # Vitest directly (`vitest run`), so the reporter flags below reach it. If the
@@ -49,9 +45,9 @@ jobs:
       - name: Restore prediction history
         uses: actions/cache/restore@v6
         with:
-          path: .variant/history
-          key: variant-history-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: variant-history-
+          path: .decoy/history
+          key: decoy-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: decoy-history-
 
       - name: Predict (report-only; nothing is skipped)
         env:
@@ -64,7 +60,7 @@ jobs:
         # reconcile step finds none to check.
         run: |
           if git cat-file -e "$BASE_REF^{commit}" 2>/dev/null; then
-            npx --yes @blzsky/variant impact --base "$BASE_REF" --head-sha "$HEAD_SHA"
+            npx --yes @msgd/decoy impact --base "$BASE_REF" --head-sha "$HEAD_SHA"
           else
             echo "::notice::No base commit to compare against ($BASE_REF); skipping the prediction."
           fi
@@ -82,23 +78,23 @@ jobs:
         if: ${{ !cancelled() && hashFiles('packages/*/report.json', 'apps/*/report.json') != '' }}
         run: |
           shopt -s nullglob
-          npx --yes @blzsky/variant impact verify packages/*/report.json apps/*/report.json --head-sha "$HEAD_SHA"
+          npx --yes @msgd/decoy impact verify packages/*/report.json apps/*/report.json --head-sha "$HEAD_SHA"
 
       - name: Save prediction history
         if: ${{ !cancelled() }}
         uses: actions/cache/save@v6
         with:
-          path: .variant/history
-          key: variant-history-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .decoy/history
+          key: decoy-history-${{ github.run_id }}-${{ github.run_attempt }}
 
       # The cache keeps the history for the next run but cannot be downloaded.
       # This makes the accumulated counts downloadable from the run page. It is
       # reconciliation.jsonl only: counts, commit SHAs and base refs, no file
       # paths, so it is safe to share from a private repository.
       - name: Upload reconciliation counts
-        if: ${{ !cancelled() && hashFiles('.variant/history/reconciliation.jsonl') != '' }}
+        if: ${{ !cancelled() && hashFiles('.decoy/history/reconciliation.jsonl') != '' }}
         uses: actions/upload-artifact@v7
         with:
-          name: variant-reconciliation
-          path: .variant/history/reconciliation.jsonl
+          name: decoy-reconciliation
+          path: .decoy/history/reconciliation.jsonl
           retention-days: 90

@@ -280,7 +280,7 @@ describe("renderImpact", () => {
 		);
 
 		expect(capture.stdout()).toContain(
-			"Unreached: 1 changed file no test reaches (src/orphan.css). No test is selected for it: it is untested, or used in a way variant cannot follow.",
+			"Unreached: 1 changed file no test reaches (src/orphan.css). No test is selected for it: it is untested, or used in a way decoy cannot follow.",
 		);
 	});
 
@@ -293,7 +293,7 @@ describe("renderImpact", () => {
 		);
 
 		expect(capture.stdout()).toContain(
-			"Not selected: 1 changed test file is JavaScript (tests/a.test.mjs). variant does not index JavaScript tests, so it cannot select them; run them yourself.",
+			"Not selected: 1 changed test file is JavaScript (tests/a.test.mjs). decoy does not index JavaScript tests, so it cannot select them; run them yourself.",
 		);
 	});
 
@@ -315,7 +315,7 @@ describe("renderImpact", () => {
 		);
 
 		expect(capture.stdout()).toContain(
-			"Nothing in this change was analyzed: none of the changed files is TypeScript that variant indexes.",
+			"Nothing in this change was analyzed: none of the changed files is TypeScript that decoy indexes.",
 		);
 	});
 

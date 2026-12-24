@@ -116,7 +116,7 @@ export function renderApplied(
 	const install = actions.find((action) => action.kind === "install");
 	lines(printer, "");
 	for (const file of result.written) lines(printer, `Wrote ${file}`);
-	if (result.installed) lines(printer, "Installed @blzsky/variant");
+	if (result.installed) lines(printer, "Installed @msgd/decoy");
 	if (result.installError !== undefined && install?.kind === "install") {
 		lines(
 			printer,
@@ -131,6 +131,6 @@ export function renderApplied(
 		"",
 		unchecked
 			? "The pull-request report is set up. Test runs are not checked yet: see the note above."
-			: "variant is configured. Your test command and your pull requests are all you need from here.",
+			: "decoy is configured. Your test command and your pull requests are all you need from here.",
 	);
 }

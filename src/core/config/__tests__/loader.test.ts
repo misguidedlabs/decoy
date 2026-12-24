@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { ConfigError } from "../../errors.js";
-import { variantConfigSchema } from "../schema.js";
+import { decoyConfigSchema } from "../schema.js";
 
 // Tests parse the Zod schema directly so they don't need the filesystem/jiti
 // loadConfig() integration is covered by the schema round-trips below
 
-describe("variantConfigSchema", () => {
+describe("decoyConfigSchema", () => {
 	it("no config: returns all defaults", () => {
-		const result = variantConfigSchema.parse({});
+		const result = decoyConfigSchema.parse({});
 		expect(result.strategy).toBe("adaptive");
 		expect(result.cache.mode).toBe("content");
-		expect(result.cache.directory).toBe(".variant/cache");
+		expect(result.cache.directory).toBe(".decoy/cache");
 		expect(result.tasks).toEqual({});
 	});
 
 	it("partial override: only strategy set, rest gets defaults", () => {
-		const result = variantConfigSchema.parse({ strategy: "strict" });
+		const result = decoyConfigSchema.parse({ strategy: "strict" });
 		expect(result.strategy).toBe("strict");
-		expect(result.cache.directory).toBe(".variant/cache");
+		expect(result.cache.directory).toBe(".decoy/cache");
 		expect(result.tasks).toEqual({});
 	});
 
@@ -30,7 +30,7 @@ describe("variantConfigSchema", () => {
 				lint: { command: "eslint . " },
 			},
 		};
-		const result = variantConfigSchema.parse(input);
+		const result = decoyConfigSchema.parse(input);
 		const buildKey = "build" as const;
 		expect(result.strategy).toBe("strict");
 		expect(result.cache.directory).toBe(".custom/cache");
@@ -39,7 +39,7 @@ describe("variantConfigSchema", () => {
 	});
 
 	it("invalid strategy: throws with useful message (wrapped as ConfigError)", () => {
-		const parsed = variantConfigSchema.safeParse({ strategy: "turbo" });
+		const parsed = decoyConfigSchema.safeParse({ strategy: "turbo" });
 		expect(parsed.success).toBe(false);
 		if (!parsed.success) {
 			const messages = parsed.error.issues.map((e) => e.message).join(" ");
@@ -48,12 +48,12 @@ describe("variantConfigSchema", () => {
 		// Also verify ConfigError wrapping works
 		expect(() => {
 			if (!parsed.success)
-				throw new ConfigError("Invalid variant config: strategy");
+				throw new ConfigError("Invalid decoy config: strategy");
 		}).toThrow(ConfigError);
 	});
 
 	it("tasks with dependsOn: references are preserved correctly", () => {
-		const result = variantConfigSchema.parse({
+		const result = decoyConfigSchema.parse({
 			tasks: {
 				build: { dependsOn: ["test", "lint"] },
 				test: {},

@@ -5,9 +5,9 @@ a small three-package workspace: watch a comment select zero tests, watch a
 breaking change select exactly the tests it can reach, check that prediction
 against a real test run, and catch an undeclared dependency.
 
-Everything below was run against the published `@blzsky/variant`; the output
+Everything below was run against the published `@msgd/decoy`; the output
 blocks are what it printed. Commands are for a POSIX shell (on Windows, use Git
-Bash or WSL). You need Node ≥ 20, npm, and git ≥ 2.28.
+Bash or WSL). You need Node ≥ 22, npm, and git ≥ 2.28.
 
 ## 0. Set up the starter workspace
 
@@ -15,8 +15,8 @@ The starter lives in this repository at [`examples/monorepo`](../examples/monore
 Copy it somewhere outside the clone and make it a repository of its own:
 
 ```bash
-git clone --depth 1 https://github.com/saintparish4/variant.git
-cp -r variant/examples/monorepo acme
+git clone --depth 1 https://github.com/misguidedlabs/decoy.git
+cp -r decoy/examples/monorepo acme
 cd acme
 npm install
 git init -b main
@@ -24,8 +24,8 @@ git add -A
 git commit -m "initial"
 ```
 
-`npm install` brings in Vitest and `@blzsky/variant` itself, so `npx
-@blzsky/variant` runs the local copy from here on.
+`npm install` brings in Vitest and `@msgd/decoy` itself, so `npx
+@msgd/decoy` runs the local copy from here on.
 
 The workspace has three packages. Both `shop` and `blog` depend on `utils`, but
 each imports a different file from it:
@@ -39,7 +39,7 @@ packages/
 ```
 
 A tool that decides "affected" from the package graph sees a change anywhere in
-`utils` and runs all four test files. variant follows the imports themselves.
+`utils` and runs all four test files. decoy follows the imports themselves.
 
 ## 1. A change that changes nothing
 
@@ -60,7 +60,7 @@ export function slugify(title: string): string {
 
 ```bash
 git commit -am "docs: document slugify"
-npx @blzsky/variant impact --base main
+npx @msgd/decoy impact --base main
 ```
 
 ```
@@ -98,7 +98,7 @@ export function formatPrice(cents: number, currency: string): string {
 
 ```bash
 git commit -am "feat: format prices in any currency"
-npx @blzsky/variant impact --base main
+npx @msgd/decoy impact --base main
 ```
 
 ```
@@ -139,7 +139,7 @@ in the [API reference](./api.md#impact---json).
 ## 3. Check the prediction against reality
 
 `impact` is report-only: it never skips anything. Each prediction is appended to
-`.variant/history/impact.jsonl` so it can be checked against a real run. Run the
+`.decoy/history/impact.jsonl` so it can be checked against a real run. Run the
 whole suite, keeping Vitest's JSON report:
 
 ```bash
@@ -150,7 +150,7 @@ Vitest exits 1: `price.test.ts` and `cart.test.ts` fail, because `formatPrice`
 now needs a currency. Reconcile:
 
 ```bash
-npx @blzsky/variant impact verify report.json
+npx @msgd/decoy impact verify report.json
 ```
 
 ```
@@ -172,7 +172,7 @@ A **false skip** is a test that failed but was not predicted. Had skipping been
 on, that failure would have shipped. Both failures here were inside the
 prediction.
 
-Each reconciliation is appended to `.variant/history/reconciliation.jsonl`, so
+Each reconciliation is appended to `.decoy/history/reconciliation.jsonl`, so
 the rate builds up across runs. In CI, pass `--head-sha "$(git rev-parse HEAD)"`
 to match the prediction made for that exact commit;
 [`impact-shadow.yml`](../examples/github-actions/impact-shadow.yml) wires this
@@ -184,7 +184,7 @@ up.
 left `main`, and rolls them into one verdict:
 
 ```bash
-npx @blzsky/variant pr check --base main
+npx @msgd/decoy pr check --base main
 ```
 
 ```
@@ -201,11 +201,11 @@ Verdict: build required
 `pr report` renders it for a PR comment:
 
 ```bash
-npx @blzsky/variant pr report --base main --markdown --output pr-report.md
+npx @msgd/decoy pr report --base main --markdown --output pr-report.md
 ```
 
 ```markdown
-## Variant PR Report
+## Decoy PR Report
 
 **Generated:** 2026-09-24T22:31:58.071Z
 **Base ref:** `main`
@@ -240,7 +240,7 @@ This runs fine: npm links every workspace package into the root
 and it breaks the day the packages are installed or published separately.
 
 ```bash
-npx @blzsky/variant workspace check
+npx @msgd/decoy workspace check
 ```
 
 ```
@@ -263,7 +263,7 @@ It exits 1, so it fails CI. Declare the dependency in
 ```
 
 ```bash
-npx @blzsky/variant workspace check
+npx @msgd/decoy workspace check
 ```
 
 ```

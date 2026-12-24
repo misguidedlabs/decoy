@@ -11,7 +11,7 @@ import {
 const tmpDirs: string[] = [];
 
 const makeTmpDir = () => {
-	const dir = mkdtempSync(path.join(tmpdir(), "variant-pg-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-pg-"));
 	tmpDirs.push(dir);
 	return dir;
 };

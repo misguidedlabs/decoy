@@ -28,7 +28,7 @@ function workspaceWithBaseline(): string {
 	const dir = createTempWorkspace("provenance");
 	writeFiles(dir, {
 		"pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n",
-		"variant.config.json": JSON.stringify({
+		"decoy.config.json": JSON.stringify({
 			workspace: { enabled: true, scripts: ["build"] },
 			tasks: {},
 		}),

@@ -29,11 +29,11 @@ describe("renderDiagnostics", () => {
 		const capture = captureOutput();
 
 		renderDiagnostics(
-			[{ level: "error", label: "broken", detail: "Run `variant init`." }],
+			[{ level: "error", label: "broken", detail: "Run `decoy init`." }],
 			capture.printer,
 		);
 
-		expect(capture.stdout()).toContain("      → Run `variant init`.");
+		expect(capture.stdout()).toContain("      → Run `decoy init`.");
 	});
 
 	it("omits the detail line when there is nothing to add", () => {

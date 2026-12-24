@@ -59,7 +59,7 @@ export async function readManifests(
 	const found = await fg("**/package.json", {
 		cwd,
 		onlyFiles: true,
-		ignore: ["**/node_modules/**", ".git/**", ".variant/**"],
+		ignore: ["**/node_modules/**", ".git/**", ".decoy/**"],
 	});
 	const entries = await Promise.all(
 		found.map(async (rel) => {

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Reproducible benchmark harness for variant.
+ * Reproducible benchmark harness for decoy.
  *
  * Measures five things against deterministic generated fixture projects:
- *   1. CLI startup — `variant --help`
+ *   1. CLI startup — `decoy --help`
  *   2. Warm run    — cache hit at 100 / 1,000 / 10,000 files (hashing scale)
  *   3. Cold run    — no cache, 1,000-file project
  *   4. Overhead    — cold run minus a raw baseline of the wrapped command,
- *                    i.e. variant's own orchestration cost
- *   5. Semantic    — `variant impact` over a git fixture with N changed files;
+ *                    i.e. decoy's own orchestration cost
+ *   5. Semantic    — `decoy impact` over a git fixture with N changed files;
  *                    this is the differ + git-read path, which scales with the
  *                    size of the diff rather than the size of the project
  *
@@ -106,7 +106,7 @@ function moduleSource(index, randomInts) {
 
 // The executor splits commands on spaces (no shell quoting), so the task
 // command must stay quote-free. `node --version` is cheap and universal,
-// which keeps the cold run dominated by variant's own work — exactly what
+// which keeps the cold run dominated by decoy's own work — exactly what
 // the overhead measurement needs.
 const fixtureConfig = `export default {
 	strategy: "adaptive",
@@ -121,12 +121,12 @@ const fixtureConfig = `export default {
 `;
 
 function generateFixture(fileCount) {
-	const dir = mkdtempSync(join(tmpdir(), `variant-bench-${fileCount}-`));
+	const dir = mkdtempSync(join(tmpdir(), `decoy-bench-${fileCount}-`));
 	writeFileSync(
 		join(dir, "package.json"),
 		`${JSON.stringify(
 			{
-				name: `variant-bench-fixture-${fileCount}`,
+				name: `decoy-bench-fixture-${fileCount}`,
 				private: true,
 				version: "0.0.0",
 			},
@@ -134,7 +134,7 @@ function generateFixture(fileCount) {
 			2,
 		)}\n`,
 	);
-	writeFileSync(join(dir, "variant.config.ts"), fixtureConfig);
+	writeFileSync(join(dir, "decoy.config.ts"), fixtureConfig);
 	const sourceDir = join(dir, "src");
 	mkdirSync(sourceDir);
 	const randomInts = seededInts(fileCount);
@@ -148,7 +148,7 @@ function generateFixture(fileCount) {
 }
 
 // ---------------------------------------------------------------------------
-// Semantic fixture — a real git repo, because `variant impact` reads both sides
+// Semantic fixture — a real git repo, because `decoy impact` reads both sides
 // of every changed file out of git and classifies them with the AST differ.
 // The cost scales with the diff, so the fixture commits everything and then
 // dirties a fixed slice of the working tree.
@@ -160,7 +160,7 @@ function semanticModuleSource(index, signatureVariant) {
 			? `import { compute${index - 1} } from "./module-${index - 1}.js";\n`
 			: "";
 	const upstream = index > 0 ? ` + compute${index - 1}(input)` : "";
-	// The changed variant alters the exported parameter list, so the differ
+	// The changed decoy alters the exported parameter list, so the differ
 	// classifies it `breaking` and the blast radius actually propagates —
 	// the expensive path, which is the one worth measuring.
 	const signature =
@@ -199,12 +199,12 @@ function semanticTestSource(index) {
  */
 function generateSemanticFixture(moduleCount, changedCount) {
 	const dir = mkdtempSync(
-		join(tmpdir(), `variant-bench-semantic-${moduleCount}-`),
+		join(tmpdir(), `decoy-bench-semantic-${moduleCount}-`),
 	);
 	writeFileSync(
 		join(dir, "package.json"),
 		`${JSON.stringify(
-			{ name: "variant-bench-semantic", private: true, version: "0.0.0" },
+			{ name: "decoy-bench-semantic", private: true, version: "0.0.0" },
 			null,
 			2,
 		)}\n`,
@@ -412,7 +412,7 @@ function collectEnvironment(timingTool) {
 		readFileSync(join(repoRoot, "package.json"), "utf8"),
 	);
 	return {
-		variantVersion: packageJson.version,
+		decoyVersion: packageJson.version,
 		commit,
 		node: process.version,
 		os: `${platform()} ${release()} (${arch()})`,
@@ -426,7 +426,7 @@ function collectEnvironment(timingTool) {
 
 function buildMarkdown(environment, measured, orchestrationOverheadMs) {
 	const lines = [
-		"### variant benchmarks",
+		"### decoy benchmarks",
 		"",
 		"| Scenario | Median | Mean ± σ | Min | Runs |",
 		"|----------|-------:|---------:|----:|-----:|",
@@ -441,7 +441,7 @@ function buildMarkdown(environment, measured, orchestrationOverheadMs) {
 	);
 	lines.push(
 		"",
-		`Environment: ${environment.cpu} (${environment.cores} cores, ${environment.memoryGb} GB RAM), ${environment.os}, Node ${environment.node}, variant ${environment.variantVersion} @ ${environment.commit}, measured with ${environment.timingTool} on ${environment.generatedAt}.`,
+		`Environment: ${environment.cpu} (${environment.cores} cores, ${environment.memoryGb} GB RAM), ${environment.os}, Node ${environment.node}, decoy ${environment.decoyVersion} @ ${environment.commit}, measured with ${environment.timingTool} on ${environment.generatedAt}.`,
 		"",
 		"Reproduce with `pnpm build && pnpm bench` — see `benchmarks/README.md` for methodology.",
 	);
@@ -503,7 +503,7 @@ function main() {
 		const clearCacheArgv = [
 			nodeBin,
 			"-e",
-			"require('node:fs').rmSync('.variant',{recursive:true,force:true})",
+			"require('node:fs').rmSync('.decoy',{recursive:true,force:true})",
 		];
 
 		// Warm scenarios run before the cold one so a primed cache is never
@@ -512,7 +512,7 @@ function main() {
 		const scenarios = [
 			{
 				name: "startup",
-				label: "CLI startup — `variant --help`",
+				label: "CLI startup — `decoy --help`",
 				argv: [nodeBin, cliPath, "--help"],
 				cwd: repoRoot,
 				runs: runCounts.startup,
@@ -549,7 +549,7 @@ function main() {
 				: [
 						{
 							name: "impact",
-							label: `Semantic — \`variant impact\`, ${semanticChanged} changed files of ${formatCount(semanticModules)}`,
+							label: `Semantic — \`decoy impact\`, ${semanticChanged} changed files of ${formatCount(semanticModules)}`,
 							argv: [nodeBin, cliPath, "impact", "--base", "HEAD"],
 							cwd: semanticFixture,
 							runs: runCounts.semantic,

@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The suite runs variant's own adapter, which compares against an
+          # The suite runs decoy's own adapter, which compares against an
           # earlier commit.
           fetch-depth: 0
 
@@ -43,11 +43,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [20, 22, 24]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v6
         with:
-          # The suite runs variant's own adapter, which compares against an
+          # The suite runs decoy's own adapter, which compares against an
           # earlier commit.
           fetch-depth: 0
 
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          # The suite runs variant's own adapter, which compares against an
+          # The suite runs decoy's own adapter, which compares against an
           # earlier commit.
           fetch-depth: 0
 

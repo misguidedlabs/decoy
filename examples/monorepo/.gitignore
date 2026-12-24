@@ -1,4 +1,4 @@
 node_modules/
-.variant/
+.decoy/
 report.json
 pr-report.md

@@ -1,6 +1,6 @@
 # Getting started
 
-variant reads a TypeScript diff at the AST level and tells you which tests that
+decoy reads a TypeScript diff at the AST level and tells you which tests that
 change actually needs. This guide runs it against your own repository — no
 config file, no setup — and then covers the task runner underneath it.
 
@@ -10,7 +10,7 @@ monorepo.
 
 ## Prerequisites
 
-- Node.js ≥ 20
+- Node.js ≥ 22
 - A git repository with at least one prior commit
 - TypeScript sources (`.ts`/`.tsx`)
 
@@ -19,21 +19,21 @@ monorepo.
 `impact` needs no config file. Point it at a commit range:
 
 ```bash
-npx @blzsky/variant impact --base HEAD~1
+npx @msgd/decoy impact --base HEAD~1
 ```
 
-The package is `@blzsky/variant`; the command it installs is `variant`. `npx @blzsky/variant` runs it
-without installing. (`npx variant` would fetch an unrelated package of that
+The package is `@msgd/decoy`; the command it installs is `decoy`. `npx @msgd/decoy` runs it
+without installing. (`npx decoy` would fetch an unrelated package of that
 name, so never write that.) To install it:
 
 ```bash
-npm install -D @blzsky/variant
+npm install -D @msgd/decoy
 ```
 
-After which the command is `variant`:
+After which the command is `decoy`:
 
 ```bash
-variant impact --base origin/main
+decoy impact --base origin/main
 ```
 
 ## 2. Read the output
@@ -68,8 +68,8 @@ Reading it:
   file, and the rest. Here the skipped test never imports `math.ts`.
 - **Confidence** — how much of the import graph resolved, *not* a safety
   number. Unresolved specifiers and dynamic `import()` lower it and add a note.
-- **Report-only.** variant never skips anything for you. Every prediction is
-  appended to `.variant/history/impact.jsonl` so the false-skip rate can be
+- **Report-only.** decoy never skips anything for you. Every prediction is
+  appended to `.decoy/history/impact.jsonl` so the false-skip rate can be
   measured before skipping is ever offered.
 
 Add `--json` for the machine-readable form, which includes the full blast
@@ -85,7 +85,7 @@ reconcile it:
 
 ```bash
 npx vitest run --reporter=json --outputFile=report.json
-variant impact verify report.json
+decoy impact verify report.json
 ```
 
 That reports **false skips** — tests that failed and that the prediction did not
@@ -94,8 +94,8 @@ select. See [impact-and-workspace.md](./impact-and-workspace.md).
 ## 3. Use it on a PR
 
 ```bash
-variant pr check --base origin/main
-variant pr report --base origin/main --markdown --output pr-report.md
+decoy pr check --base origin/main
+decoy pr report --base origin/main --markdown --output pr-report.md
 ```
 
 `pr check` classifies every changed TypeScript file and rolls the result into
@@ -104,25 +104,25 @@ package checks, and what no test reaches) as JSON or as markdown suitable
 for a sticky PR comment — see [pr-commands.md](./pr-commands.md), and
 [`examples/github-actions`](../examples/github-actions) for workflows to copy.
 
-In a monorepo, `variant workspace check` is a CI gate for undeclared
+In a monorepo, `decoy workspace check` is a CI gate for undeclared
 dependencies and cross-package relative imports. Both commands are covered in
 [impact-and-workspace.md](./impact-and-workspace.md), including the cases where
 static analysis cannot see an edge.
 
 ## 4. Optional: the task runner
 
-variant also runs your tasks as a cached DAG. This part needs a config file.
+decoy also runs your tasks as a cached DAG. This part needs a config file.
 
 ```bash
-variant init --tasks
+decoy init --tasks
 ```
 
 `init --tasks` detects your package manager, framework, and existing `package.json`
-scripts, then writes `variant.config.ts`:
+scripts, then writes `decoy.config.ts`:
 
 ```typescript
-// variant.config.ts
-import { defineConfig } from "@blzsky/variant";
+// decoy.config.ts
+import { defineConfig } from "@msgd/decoy";
 
 export default defineConfig({
   strategy: "adaptive",
@@ -143,12 +143,12 @@ export default defineConfig({
 Check it:
 
 ```bash
-variant doctor
+decoy doctor
 ```
 
 ```
-[✓] Node v22.4.0 meets requirement ≥20
-[✓] Config found: variant.config.ts
+[✓] Node v22.4.0 meets requirement ≥22
+[✓] Config found: decoy.config.ts
 [✓] Config is valid
 [✓] Cache directory is 0 MB
 ```
@@ -157,7 +157,7 @@ First run — every input hashes to a miss, so both tasks execute in dependency
 order:
 
 ```bash
-variant build
+decoy build
 ```
 
 ```
@@ -176,7 +176,7 @@ build   -          HIT
 test    -          HIT
 ```
 
-`variant insight` shows each task's last run timestamp and duration from the
+`decoy insight` shows each task's last run timestamp and duration from the
 local cache history.
 
 ## Next steps

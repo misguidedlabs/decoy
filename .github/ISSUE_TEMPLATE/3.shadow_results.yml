@@ -8,22 +8,22 @@ body:
       value: |
         Test skipping stays off until its false-skip rate is measured on real repositories. These counts are that measurement. Thank you for running it.
 
-        [`impact-shadow.yml`](https://github.com/saintparish4/variant/blob/master/examples/github-actions/impact-shadow.yml) uploads `reconciliation.jsonl` as the `variant-reconciliation` artifact on each run. It holds counts, commit SHAs and base refs, and no file paths. Remove the SHAs and refs before pasting if you prefer; only the counts are needed.
+        [`impact-shadow.yml`](https://github.com/misguidedlabs/decoy/blob/master/examples/github-actions/impact-shadow.yml) uploads `reconciliation.jsonl` as the `decoy-reconciliation` artifact on each run. It holds counts, commit SHAs and base refs, and no file paths. Remove the SHAs and refs before pasting if you prefer; only the counts are needed.
 
   - type: textarea
     id: reconciliation
     attributes:
       label: reconciliation.jsonl
-      description: The contents of `.variant/history/reconciliation.jsonl`, one JSON record per line.
+      description: The contents of `.decoy/history/reconciliation.jsonl`, one JSON record per line.
       render: json
     validations:
       required: true
 
   - type: input
-    id: variant-version
+    id: decoy-version
     attributes:
-      label: variant version
-      placeholder: "0.2.1"
+      label: decoy version
+      placeholder: "0.1.0"
     validations:
       required: true
 

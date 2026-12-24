@@ -1,7 +1,7 @@
 import type * as z from "zod";
 import type {
+	decoyConfigSchema,
 	taskConfigSchema,
-	variantConfigSchema,
 } from "../core/config/schema.js";
 import type { PluginRegistry } from "../core/plugins/registry.js";
 import type { TaskProvenance } from "./provenance.js";
@@ -9,16 +9,16 @@ import type { TaskProvenance } from "./provenance.js";
 export type { RunReason, TaskProvenance } from "./provenance.js";
 
 /** The object a user passes to `defineConfig`: every field optional. */
-export type VariantConfig = z.input<typeof variantConfigSchema>;
+export type DecoyConfig = z.input<typeof decoyConfigSchema>;
 
 /** The same config after validation, with every default filled in. */
-export type ResolvedVariantConfig = z.output<typeof variantConfigSchema>;
+export type ResolvedDecoyConfig = z.output<typeof decoyConfigSchema>;
 
-export type Strategy = ResolvedVariantConfig["strategy"];
+export type Strategy = ResolvedDecoyConfig["strategy"];
 
 export type TaskConfig = z.infer<typeof taskConfigSchema>;
 
-export type CacheConfig = ResolvedVariantConfig["cache"];
+export type CacheConfig = ResolvedDecoyConfig["cache"];
 
 /** Implemented by `core/graph`; consumers depend on this, not the class. */
 export interface TaskGraph {
@@ -34,9 +34,9 @@ export interface RuntimeInfo {
 	fallback: string;
 }
 
-export interface VariantContext {
+export interface DecoyContext {
 	cwd: string;
-	config: ResolvedVariantConfig;
+	config: ResolvedDecoyConfig;
 	pm: string;
 	runtime: RuntimeInfo;
 	framework: string | null;

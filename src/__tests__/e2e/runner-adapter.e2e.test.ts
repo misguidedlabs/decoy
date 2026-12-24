@@ -27,34 +27,34 @@ function write(cwd: string, files: Record<string, string>): void {
 }
 
 /**
- * The one line `variant init` adds, importing the adapter by its package name
+ * The one line `decoy init` adds, importing the adapter by its package name
  * as a user's config does. How the runner loads that import depends on the
  * package the config is in, so the fixtures say which kind they are.
  */
 const CONFIG =
-	'import variant from "@blzsky/variant/vitest";\nexport default { test: { globals: true, reporters: ["default", variant()] } };\n';
+	'import decoy from "@msgd/decoy/vitest";\nexport default { test: { globals: true, reporters: ["default", decoy()] } };\n';
 
 /**
- * The whole config `variant init` writes for a package that runs Vitest
+ * The whole config `decoy init` writes for a package that runs Vitest
  * without one. Kept as text here on purpose: this is the file a user ends up
  * with, and the test is that a real run accepts it.
  */
 const CREATED_FILE = "vitest.config.mts";
 const CREATED_CONFIG =
-	'import { variantReporters } from "@blzsky/variant/vitest";\n\nexport default {\n\ttest: {\n\t\treporters: variantReporters(),\n\t},\n};\n';
+	'import { decoyReporters } from "@msgd/decoy/vitest";\n\nexport default {\n\ttest: {\n\t\treporters: decoyReporters(),\n\t},\n};\n';
 
-/** Makes `@blzsky/variant` resolve to this checkout, as an install would. */
-function linkVariant(cwd: string): void {
-	const scope = path.join(cwd, "node_modules/@blzsky");
+/** Makes `@msgd/decoy` resolve to this checkout, as an install would. */
+function linkDecoy(cwd: string): void {
+	const scope = path.join(cwd, "node_modules/@msgd");
 	mkdirSync(scope, { recursive: true });
-	symlinkSync(repo, path.join(scope, "variant"), "junction");
+	symlinkSync(repo, path.join(scope, "decoy"), "junction");
 }
 
 async function git(cwd: string, ...args: string[]): Promise<void> {
 	await execa("git", [...IDENTITY, ...args], { cwd });
 }
 
-/** The user's own test command: Vitest, with nothing of variant's on it. */
+/** The user's own test command: Vitest, with nothing of decoy's on it. */
 function runTests(
 	cwd: string,
 	env: Record<string, string>,
@@ -69,7 +69,7 @@ function runTests(
 
 /**
  * A repository whose last commit breaks `add`, with one test that reaches it
- * (and now fails) and one that does not. The only trace of variant is one
+ * (and now fails) and one that does not. The only trace of decoy is one
  * line in the Vitest config.
  */
 async function repoWithFailingChange(
@@ -77,9 +77,9 @@ async function repoWithFailingChange(
 	config: string = CONFIG,
 	configFile = "vitest.config.ts",
 ): Promise<string> {
-	const cwd = mkdtempSync(path.join(tmpdir(), "variant-e2e-adapter-"));
+	const cwd = mkdtempSync(path.join(tmpdir(), "decoy-e2e-adapter-"));
 	write(cwd, {
-		".gitignore": ".variant/\nnode_modules\n",
+		".gitignore": ".decoy/\nnode_modules\n",
 		"package.json": JSON.stringify(manifest),
 		[configFile]: config,
 		"src/math.ts":
@@ -97,14 +97,14 @@ async function repoWithFailingChange(
 			"export function add(a: number, b: number): number { return a - b; }\n",
 	});
 	await git(cwd, "commit", "-q", "-am", "break add");
-	linkVariant(cwd);
+	linkDecoy(cwd);
 	return cwd;
 }
 
 function reconciliations(cwd: string): Array<Record<string, unknown>> {
 	try {
 		return readFileSync(
-			path.join(cwd, ".variant/history/reconciliation.jsonl"),
+			path.join(cwd, ".decoy/history/reconciliation.jsonl"),
 			"utf8",
 		)
 			.split("\n")
@@ -135,17 +135,17 @@ describe("E2E: the Vitest adapter", () => {
 	it("says nothing and records nothing outside CI", async () => {
 		const result = await runTests(cwd, { CI: "" });
 
-		expect(result.stdout).not.toContain("variant:");
+		expect(result.stdout).not.toContain("decoy:");
 		expect(reconciliations(cwd)).toEqual([]);
 	});
 
-	it("predicts and reconciles a normal test run in CI, with no variant command", async () => {
+	it("predicts and reconciles a normal test run in CI, with no decoy command", async () => {
 		const result = await runTests(cwd, { CI: "true" });
 
 		// The suite's own result is untouched: one test fails, so it exits 1.
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toContain(
-			"variant: predicted 1 of 2 test files (high). 1 failed, and it was predicted.",
+			"decoy: predicted 1 of 2 test files (high). 1 failed, and it was predicted.",
 		);
 		expect(reconciliations(cwd)).toMatchObject([
 			{
@@ -178,7 +178,7 @@ describe("E2E: the Vitest adapter in an ES-module package", () => {
 		const result = await runTests(cwd, { CI: "true" });
 
 		expect(result.stdout).toContain(
-			"variant: predicted 1 of 2 test files (high). 1 failed, and it was predicted.",
+			"decoy: predicted 1 of 2 test files (high). 1 failed, and it was predicted.",
 		);
 	});
 });
@@ -202,7 +202,7 @@ describe("E2E: the Vitest adapter in the config `init` creates", () => {
 		}
 	});
 
-	it("runs the suite as before and adds the variant line", async () => {
+	it("runs the suite as before and adds the decoy line", async () => {
 		const result = await runTests(cwd, { CI: "true" }, CREATED_FILE);
 
 		// As `.ts` in a package without `"type": "module"`, Vite warned on
@@ -213,14 +213,14 @@ describe("E2E: the Vitest adapter in the config `init` creates", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toContain("1 failed | 1 passed");
 		expect(result.stdout).toContain(
-			"variant: predicted 1 of 2 test files (high). 1 failed, and it was predicted.",
+			"decoy: predicted 1 of 2 test files (high). 1 failed, and it was predicted.",
 		);
 	});
 
 	it("keeps Vitest's GitHub Actions annotations", async () => {
 		const result = await runTests(
 			cwd,
-			{ CI: "true", GITHUB_ACTIONS: "true", VARIANT_SHADOW: "0" },
+			{ CI: "true", GITHUB_ACTIONS: "true", DECOY_SHADOW: "0" },
 			CREATED_FILE,
 		);
 
@@ -235,9 +235,9 @@ describe("E2E: the Vitest adapter with one test process per package", () => {
 	const packages = ["a", "b", "c"];
 
 	beforeAll(async () => {
-		cwd = mkdtempSync(path.join(tmpdir(), "variant-e2e-adapter-ws-"));
+		cwd = mkdtempSync(path.join(tmpdir(), "decoy-e2e-adapter-ws-"));
 		const files: Record<string, string> = {
-			".gitignore": ".variant/\nnode_modules\n",
+			".gitignore": ".decoy/\nnode_modules\n",
 			"package.json": JSON.stringify({
 				name: "root",
 				workspaces: ["packages/*"],
@@ -260,7 +260,7 @@ describe("E2E: the Vitest adapter with one test process per package", () => {
 			"packages/b/src/b.ts": "export const value = (): number => 2;\n",
 		});
 		await git(cwd, "commit", "-q", "-am", "break b");
-		linkVariant(cwd);
+		linkDecoy(cwd);
 	});
 
 	afterAll(() => {
@@ -290,9 +290,9 @@ describe("E2E: the Vitest adapter with one test process per package", () => {
 			}),
 		);
 
-		for (const run of runs) expect(run.stdout).toContain("variant: predicted");
+		for (const run of runs) expect(run.stdout).toContain("decoy: predicted");
 		const predictions = readFileSync(
-			path.join(cwd, ".variant/history/impact.jsonl"),
+			path.join(cwd, ".decoy/history/impact.jsonl"),
 			"utf8",
 		)
 			.split("\n")

@@ -3,7 +3,7 @@
  * Persisted symbol index. For every TypeScript
  * file in the workspace it records the imports (module edges), the exported
  * symbols (with signature/body hashes from `surface.ts`), and extraction
- * notes. The index lives at `.variant/graph/symbols.json` and is updated
+ * notes. The index lives at `.decoy/graph/symbols.json` and is updated
  * incrementally: a file is only re-parsed when its content hash changed since
  * the previous build, keeping repeat runs cheap on large repos.
  *
@@ -26,7 +26,7 @@ import { collectExportedSurface } from "./surface.js";
  * are reused by content hash, so without a bump an unchanged file keeps the
  * edges an older extractor produced (and silently misses the new ones).
  */
-export const SYMBOL_GRAPH_VERSION = 5;
+export const SYMBOL_GRAPH_VERSION = 6;
 
 const GRAPH_FILENAME = "symbols.json";
 
@@ -123,7 +123,7 @@ const MAX_JAVASCRIPT_BYTES = 512 * 1024;
 const DEFAULT_IGNORE = [
 	"**/node_modules/**",
 	".git/**",
-	".variant/**",
+	".decoy/**",
 	"**/dist/**",
 	"**/*.d.ts",
 	"**/*.d.mts",
@@ -180,7 +180,7 @@ function globToRegExp(pattern: string): RegExp {
 }
 
 export function defaultGraphDir(cwd: string): string {
-	return path.join(cwd, ".variant", "graph");
+	return path.join(cwd, ".decoy", "graph");
 }
 
 /**
@@ -302,7 +302,7 @@ export async function buildSymbolGraph(
 
 /**
  * Convenience wrapper: load the persisted graph, update it incrementally,
- * and save the result back to `graphDir` (default `.variant/graph/`).
+ * and save the result back to `graphDir` (default `.decoy/graph/`).
  */
 export async function updateSymbolGraph(
 	cwd: string,

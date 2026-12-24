@@ -1,4 +1,4 @@
-import type { VariantError } from "../../core/errors.js";
+import type { DecoyError } from "../../core/errors.js";
 import { getColors } from "../visuals/color.js";
 import { provenanceLines } from "./provenance.js";
 
@@ -16,11 +16,12 @@ const writeStderr: WriteText = (text) => {
  * results, not the reason the process is about to exit non-zero.
  */
 export function renderError(
-	err: VariantError,
+	err: DecoyError,
 	write: WriteText = writeStderr,
 ): void {
 	const colors = getColors();
 	write(`${colors.red(`[${err.code}]`)} ${err.message}\n`);
+	for (const line of err.details ?? []) write(`${colors.dim(`  ${line}`)}\n`);
 	// Context between the failure and the fix: what happened, why this task was
 	// running, then what to do about it.
 	if (err.provenance) {

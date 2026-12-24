@@ -64,7 +64,7 @@ describe("formatPrReportJson", () => {
 
 describe("formatPrReportMarkdown", () => {
 	it("opens with the line a workflow finds its comment by", () => {
-		expect(markdown().startsWith("## Variant PR Report\n")).toBe(true);
+		expect(markdown().startsWith("## Decoy PR Report\n")).toBe(true);
 	});
 
 	it("says so plainly when nothing changed", () => {
@@ -135,7 +135,7 @@ describe("formatPrReportMarkdown", () => {
 		});
 
 		expect(text).toContain(
-			"variant has no Jest adapter yet, so Jest runs are not compared with this plan.",
+			"decoy has no Jest adapter yet, so Jest runs are not compared with this plan.",
 		);
 		expect(markdown()).not.toContain("no Jest adapter");
 	});
@@ -239,7 +239,7 @@ describe("formatPrReportMarkdown", () => {
 			tests: { selected: 0, total: 0, all: false, runs: [], why: {} },
 		});
 
-		expect(text).toContain("variant found no TypeScript test files here.");
+		expect(text).toContain("decoy found no TypeScript test files here.");
 		expect(text).not.toContain("is reached by at least one test");
 	});
 

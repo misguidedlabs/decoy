@@ -272,7 +272,7 @@ describe("verifyImpact", () => {
 		);
 	});
 
-	// A mistyped path is a usage mistake, not a bug in variant: it once
+	// A mistyped path is a usage mistake, not a bug in decoy: it once
 	// escaped as a raw ENOENT and printed "please file a bug" with exit 2.
 	it("rejects a report path that does not exist", async () => {
 		const dir = createTempWorkspace("verify");

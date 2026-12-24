@@ -218,7 +218,7 @@ export function computeTestImpact(
 	if (unselectedTests.length > 0) {
 		const one = unselectedTests.length === 1;
 		notes.add(
-			`${unselectedTests.length} changed test ${one ? "file is" : "files are"} JavaScript, which variant does not index, and ${one ? "was" : "were"} not selected (${listPaths(unselectedTests)})`,
+			`${unselectedTests.length} changed test ${one ? "file is" : "files are"} JavaScript, which decoy does not index, and ${one ? "was" : "were"} not selected (${listPaths(unselectedTests)})`,
 		);
 	}
 
@@ -226,7 +226,7 @@ export function computeTestImpact(
 	if (javascriptTests.length > 0) {
 		const one = javascriptTests.length === 1;
 		repositoryNotes.push(
-			`${javascriptTests.length} JavaScript test ${one ? "file is" : "files are"} not indexed (${listPaths(javascriptTests)}); variant cannot select ${one ? "it" : "them"}, and code only ${one ? "it imports" : "they import"} looks untested`,
+			`${javascriptTests.length} JavaScript test ${one ? "file is" : "files are"} not indexed (${listPaths(javascriptTests)}); decoy cannot select ${one ? "it" : "them"}, and code only ${one ? "it imports" : "they import"} looks untested`,
 		);
 		// The gap counts against a change in the package those tests belong
 		// to: they are the tests most likely to cover it.
@@ -391,7 +391,7 @@ async function findJavaScriptTests(cwd: string): Promise<string[]> {
 	const found = await fg("**/*.{test,spec}.{js,jsx,mjs,cjs}", {
 		cwd,
 		onlyFiles: true,
-		ignore: ["**/node_modules/**", "**/dist/**", ".git/**", ".variant/**"],
+		ignore: ["**/node_modules/**", "**/dist/**", ".git/**", ".decoy/**"],
 	});
 	return found.map((file) => file.replace(/\\/g, "/")).sort();
 }

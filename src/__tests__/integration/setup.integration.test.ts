@@ -1,5 +1,5 @@
 /**
- * Boundary: `variant init` against real repositories on disk. What it finds,
+ * Boundary: `decoy init` against real repositories on disk. What it finds,
  * what it proposes, and what is there afterwards can only be checked with
  * files and a git repository to read.
  */
@@ -83,7 +83,7 @@ describe("discoverRepository", () => {
 			jestConfigs: [],
 			defaultBranch: "main",
 			installed: false,
-			ignoresVariantDir: false,
+			ignoresDecoyDir: false,
 		});
 		expect(facts.workflows).toMatchObject([
 			{ file: ".github/workflows/ci.yml", runsTests: true, shallow: true },
@@ -108,7 +108,7 @@ describe("discoverRepository", () => {
 });
 
 describe("planSetup and applySetup", () => {
-	it("wires variant into a workspace, and has nothing left to do afterwards", async () => {
+	it("wires decoy into a workspace, and has nothing left to do afterwards", async () => {
 		const dir = pnpmWorkspace();
 		const commands: string[][] = [];
 
@@ -118,22 +118,22 @@ describe("planSetup and applySetup", () => {
 		});
 
 		expect(commands).toEqual([
-			["pnpm", "add", "--save-dev", "--workspace-root", "@blzsky/variant"],
+			["pnpm", "add", "--save-dev", "--workspace-root", "@msgd/decoy"],
 		]);
 		expect(result.written.sort()).toEqual([
 			".github/workflows/ci.yml",
-			".github/workflows/variant.yml",
+			".github/workflows/decoy.yml",
 			".gitignore",
 			"packages/a/vitest.config.ts",
 			"packages/b/vitest.config.ts",
 		]);
 		expect(read(dir, "packages/a/vitest.config.ts")).toContain(
-			"reporters: variantReporters()",
+			"reporters: decoyReporters()",
 		);
-		expect(read(dir, ".gitignore")).toBe("node_modules\n.variant/\n");
+		expect(read(dir, ".gitignore")).toBe("node_modules\n.decoy/\n");
 		expect(read(dir, ".github/workflows/ci.yml")).toContain("fetch-depth: 0");
-		expect(read(dir, ".github/workflows/variant.yml")).toContain(
-			"pnpm exec variant pr report",
+		expect(read(dir, ".github/workflows/decoy.yml")).toContain(
+			"pnpm exec decoy pr report",
 		);
 		// A sample project's config is not one of this repository's test runs.
 		expect(read(dir, "fixtures/sample/vitest.config.ts")).toBe(VITEST_CONFIG);
@@ -144,7 +144,7 @@ describe("planSetup and applySetup", () => {
 		expect(again.filter((action) => action.kind === "write")).toEqual([]);
 	});
 
-	// pyra: `VARIANT_SHADOW=0 pnpm test` left the adapter on, because Turbo
+	// pyra: `DECOY_SHADOW=0 pnpm test` left the adapter on, because Turbo
 	// never handed the variable to the test task.
 	it("says that Turborepo has to be told to pass the adapter's variables on", async () => {
 		const dir = pnpmWorkspace();
@@ -193,7 +193,7 @@ describe("planSetup and applySetup", () => {
 	});
 
 	// dearly: `init` once edited the CI checkout "for the adapter" and closed
-	// with "variant is configured" in a repository that has no adapter.
+	// with "decoy is configured" in a repository that has no adapter.
 	it("claims nothing about an adapter in a repository that only runs Jest", async () => {
 		const dir = createGitWorkspace("init", {
 			"package.json": JSON.stringify({ name: "app" }),
@@ -212,7 +212,7 @@ describe("planSetup and applySetup", () => {
 			),
 		).toBe(false);
 		expect(read(dir, ".github/workflows/ci.yml")).toBe(CI_WORKFLOW);
-		expect(output.stdout()).not.toContain("variant is configured");
+		expect(output.stdout()).not.toContain("decoy is configured");
 		expect(output.stdout()).toContain("Test runs are not checked yet");
 	});
 
@@ -235,7 +235,7 @@ describe("planSetup and applySetup", () => {
 
 		expect(facts.vitestWithoutConfig).toEqual(["packages/a"]);
 		expect(read(dir, "packages/a/vitest.config.mts")).toBe(
-			'import { variantReporters } from "@blzsky/variant/vitest";\n\nexport default {\n\ttest: {\n\t\treporters: variantReporters(),\n\t},\n};\n',
+			'import { decoyReporters } from "@msgd/decoy/vitest";\n\nexport default {\n\ttest: {\n\t\treporters: decoyReporters(),\n\t},\n};\n',
 		);
 		expect(existsSync(path.join(dir, "packages/b/vitest.config.mts"))).toBe(
 			false,
@@ -282,7 +282,7 @@ describe("planSetup and applySetup", () => {
 			false,
 		);
 		expect(read(dir, "apps/api/vitest.integration.config.ts")).toContain(
-			"reporters: variantReporters()",
+			"reporters: decoyReporters()",
 		);
 	});
 
@@ -359,7 +359,7 @@ describe("planSetup and applySetup", () => {
 		const workflow = actions.find(
 			(action) =>
 				action.kind === "write" &&
-				action.file === ".github/workflows/variant.yml",
+				action.file === ".github/workflows/decoy.yml",
 		);
 
 		expect(workflow?.kind === "write" && workflow.after).toContain(
@@ -401,7 +401,7 @@ describe("planSetup and applySetup", () => {
 
 		await withCwd(dir, () => registerInitAction({ yes: true, install: false }));
 
-		expect(output.stdout()).not.toContain("variant is configured");
+		expect(output.stdout()).not.toContain("decoy is configured");
 		expect(output.stdout()).toContain("Test runs are not checked yet");
 	});
 });
@@ -416,13 +416,13 @@ describe("init command", () => {
 		expect(output.stdout()).toContain("pnpm detected");
 		expect(output.stdout()).toContain("2 workspace packages discovered");
 		expect(output.stdout()).toContain("Edit packages/a/vitest.config.ts");
-		expect(output.stdout()).toContain("+ \t\treporters: variantReporters(),");
+		expect(output.stdout()).toContain("+ \t\treporters: decoyReporters(),");
 		// A new file is shown whole: its line count is nothing to agree to.
-		expect(output.stdout()).toContain("  + name: variant");
-		expect(output.stdout()).toContain("pnpm exec variant pr report");
+		expect(output.stdout()).toContain("  + name: decoy");
+		expect(output.stdout()).toContain("pnpm exec decoy pr report");
 		expect(output.stdout()).toContain("Dry run: nothing was changed.");
 		expect(read(dir, "packages/a/vitest.config.ts")).toBe(VITEST_CONFIG);
-		expect(existsSync(path.join(dir, ".github/workflows/variant.yml"))).toBe(
+		expect(existsSync(path.join(dir, ".github/workflows/decoy.yml"))).toBe(
 			false,
 		);
 	});
@@ -433,11 +433,11 @@ describe("init command", () => {
 
 		await withCwd(dir, () => registerInitAction({}));
 
-		expect(output.stdout()).toContain("Run `variant init --yes`");
+		expect(output.stdout()).toContain("Run `decoy init --yes`");
 		expect(read(dir, "packages/a/vitest.config.ts")).toBe(VITEST_CONFIG);
 	});
 
-	// `npx @blzsky/variant@canary init` once added plain `@blzsky/variant`,
+	// `npx @msgd/decoy@canary init` once added plain `@msgd/decoy`,
 	// which is the latest release: a different, older program.
 	it("installs the version that is running, not whatever the registry calls latest", async () => {
 		const dir = pnpmWorkspace();
@@ -448,7 +448,7 @@ describe("init command", () => {
 		);
 
 		expect(output.stdout()).toContain(
-			"pnpm add --save-dev --workspace-root @blzsky/variant@0.3.0-canary.0",
+			"pnpm add --save-dev --workspace-root @msgd/decoy@0.3.0-canary.0",
 		);
 	});
 
@@ -460,11 +460,11 @@ describe("init command", () => {
 			registerInitAction({
 				dryRun: true,
 				version: "0.3.0-canary.0",
-				package: "./variant.tgz",
+				package: "./decoy.tgz",
 			}),
 		);
 
-		expect(output.stdout()).toContain("--workspace-root ./variant.tgz");
+		expect(output.stdout()).toContain("--workspace-root ./decoy.tgz");
 	});
 
 	it("applies the changes with --yes, leaving the install to the user with --no-install", async () => {
@@ -474,12 +474,12 @@ describe("init command", () => {
 		await withCwd(dir, () => registerInitAction({ yes: true, install: false }));
 
 		expect(read(dir, "packages/b/vitest.config.ts")).toContain(
-			"variantReporters()",
+			"decoyReporters()",
 		);
-		expect(output.stdout()).toContain("variant is configured.");
-		expect(output.stdout()).toContain("Wrote .github/workflows/variant.yml");
+		expect(output.stdout()).toContain("decoy is configured.");
+		expect(output.stdout()).toContain("Wrote .github/workflows/decoy.yml");
 		expect(output.stdout()).toContain(
-			"pnpm add --save-dev --workspace-root @blzsky/variant",
+			"pnpm add --save-dev --workspace-root @msgd/decoy",
 		);
 	});
 });

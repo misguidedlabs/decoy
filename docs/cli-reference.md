@@ -1,25 +1,26 @@
 # CLI reference
 
-Every command, flag, exit code and file the `variant` binary knows about. For a
+Every command, flag, exit code and file the `decoy` binary knows about. For a
 guided run through the commands, see the [tutorial](./tutorial.md); for the JSON
 each command prints, see the [API reference](./api.md).
 
 ```
-variant [global options] <command> [options]
+decoy [global options] <command> [options]
 ```
 
-Installed as a dev dependency, the binary is `variant`. Without installing,
-run `npx @blzsky/variant <command>`. `npx variant` fetches an unrelated package.
+Installed as a dev dependency, the binary is `decoy`. Without installing,
+run `npx @msgd/decoy <command>`. `npx decoy` fetches an unrelated package.
 
 - [Global options](#global-options)
 - [Environment variables](#environment-variables)
 - [Exit codes and errors](#exit-codes-and-errors)
 - [Refs and diffs](#refs-and-diffs)
 - [What gets analyzed](#what-gets-analyzed)
+- Would your tests notice: [`check`](#check)
 - Change intelligence: [`impact`](#impact) · [`impact verify`](#impact-verify) · [`diff`](#diff) · [`pr check`](#pr-check) · [`pr report`](#pr-report) · [`workspace check`](#workspace-check)
 - Task orchestration: [`build`](#build) · [`run`](#run) · [`insight`](#insight)
-- Setup and diagnostics: [`init`](#init) · [`doctor`](#doctor) · [`check`](#check) · [`env`](#env)
-- [Files variant writes](#files-variant-writes)
+- Setup and diagnostics: [`init`](#init) · [`doctor`](#doctor) · [`env`](#env)
+- [Files decoy writes](#files-decoy-writes)
 
 ## Global options
 
@@ -33,19 +34,19 @@ Accepted before any command.
 | `--color <when>` | `auto` (default), `always` or `never`. |
 | `--no-color` | Same as `--color never`. |
 | `-V`, `--version` | Print the version. |
-| `-h`, `--help` | Help for the program, or for a command: `variant help <command>`. |
+| `-h`, `--help` | Help for the program, or for a command: `decoy help <command>`. |
 
 ## Environment variables
 
-variant takes no configuration from the environment; that lives in
-[`variant.config.ts`](./config-reference.md). It reads only standard terminal
+decoy takes no configuration from the environment; that lives in
+[`decoy.config.ts`](./config-reference.md). It reads only standard terminal
 signals:
 
 | Variable | Effect |
 |---|---|
 | `NO_COLOR` | Disables color. Outranks `FORCE_COLOR`. |
 | `FORCE_COLOR`, `CLICOLOR_FORCE` | Force color when output is not a terminal. |
-| `CI` | Not read by variant. Progress animation stops in CI because stderr is not a terminal. |
+| `CI` | Not read by decoy. Progress animation stops in CI because stderr is not a terminal. |
 
 Color precedence, highest first: `--color <when>`, `--no-color`, `NO_COLOR`,
 `FORCE_COLOR`/`CLICOLOR_FORCE`, then whether the output is a terminal.
@@ -55,14 +56,14 @@ Color precedence, highest first: `--color <when>`, `--no-color`, `NO_COLOR`,
 | Code | Meaning |
 |---|---|
 | `0` | Success, including "nothing to analyze" (no workspace packages, no logged prediction). |
-| `1` | A reported failure: a `variant` error (below), a `workspace check` violation, or a failed `doctor` check. |
-| `2` | An unexpected error. The stack trace is printed; please [file a bug](https://github.com/saintparish4/variant/issues). |
+| `1` | A reported failure: a `decoy` error (below), a `workspace check` violation, or a failed `doctor` check. |
+| `2` | An unexpected error. The stack trace is printed; please [file a bug](https://github.com/misguidedlabs/decoy/issues). |
 
 Errors go to stderr as a code, a message and, usually, a hint:
 
 ```
 [CONFIG_ERROR] Task "test" not found in graph
-  Hint: Run `variant doctor` to diagnose configuration issues.
+  Hint: Run `decoy doctor` to diagnose configuration issues.
 ```
 
 | Code | Raised when |
@@ -71,11 +72,16 @@ Errors go to stderr as a code, a message and, usually, a hint:
 | `CYCLE_ERROR` | Tasks depend on each other in a cycle |
 | `GIT_REF_ERROR` | A `--base` ref names no commit, shares no merge base with `HEAD`, or there is no repository to read it from |
 | `TASK_EXECUTION_ERROR` | A task's command exited non-zero. See [troubleshooting](./troubleshooting.md#8-a-failure-prints-ran-because--what-is-it-telling-me) for the `ran because:` block it carries. |
-| `CACHE_ERROR` | The task cache cannot be read or written. Deleting `.variant/cache/` fixes it. |
-| `GRAPH_ERROR` | The symbol index cannot be read or written. Deleting `.variant/graph/` fixes it. |
+| `CACHE_ERROR` | The task cache cannot be read or written. Deleting `.decoy/cache/` fixes it. |
+| `GRAPH_ERROR` | The symbol index cannot be read or written. Deleting `.decoy/graph/` fixes it. |
 | `IMPACT_REPORT_ERROR` | `impact verify` was given a path with no file, or a file that is not a Vitest or Jest JSON report |
 | `NO_BASE_COMMIT` | Raised inside `impact` when a detected base does not exist (a branch's first push). `impact` reports it and exits 0; with `--json` it prints `{ "prediction": null, "code": "NO_BASE_COMMIT", "reason": … }` |
 | `NO_TEST_FILES` | `impact` found no test file to predict over (`*.test.*`, `*.spec.*`, or under `__tests__/`, in TypeScript or JavaScript) |
+| `NO_CHANGE_BASE` | `check` found nothing that says what the change is: a clean tree on the default branch. Pass `--base` |
+| `BASELINE_FAILED` | `check`: a test fails with no mutation in place, so no result could be trusted. The failing tests are listed |
+| `CHECK_WORKSPACE_ROOT` | `check` was run from a workspace root; run it from the package directory |
+| `CHECK_RUNNER` | `check` found no Vitest or Jest in the package (checked before Stryker starts), or a Jest config it does not run: one with `projects`, or a `rootDir` or `roots` outside the package (checked before any test runs) |
+| `CHECK_BACKEND` | `check`: Stryker or the test runner could not run, or stopped on an error of its own. Its last output is shown |
 | `CLI_USAGE` | An option value is invalid, such as a non-numeric `--concurrency` |
 
 ## Refs and diffs
@@ -87,7 +93,7 @@ worked out from git and the CI environment:
 |---|---|---|
 | A GitHub Actions pull request | the merge base of `HEAD` and `origin/<target branch>` | `origin/<target branch>` |
 | A GitHub Actions push | the commit the push replaced | the default branch |
-| `VARIANT_BASE` is set | that ref | the default branch |
+| `DECOY_BASE` is set | that ref | the default branch |
 | Anywhere else, on a branch | the merge base with the default branch | the default branch |
 | Anywhere else, on the default branch | the previous commit | the default branch |
 
@@ -131,7 +137,7 @@ Three consequences:
 
 - **Source files:** `.ts`, `.tsx`, `.mts` and `.cts`, excluding declaration
   files (`.d.ts`, `.d.mts`, `.d.cts`), anything under a `node_modules/` or
-  `dist/` directory at any depth, and `.git/` and `.variant/`.
+  `dist/` directory at any depth, and `.git/` and `.decoy/`.
   JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`) is indexed when it is the repository's own: tracked by git, or new and not ignored.
   Build output, vendored bundles, `*.min.js` and files over 512 KB are left out.
   Outside a git repository every JavaScript file not under those directories
@@ -150,7 +156,7 @@ Three consequences:
 - **Workspace packages:** from `pnpm-workspace.yaml` `packages:`, else
   `package.json` `workspaces`, else the directories `packages/*`, `apps/*` and
   `services/*`. A directory counts only if its `package.json` has a `name`.
-  None of this needs a `variant.config.ts`.
+  None of this needs a `decoy.config.ts`.
 - **Path aliases:** `compilerOptions.paths` from every `tsconfig.json`,
   including `extends` chains. Each applies to the files under its directory,
   nearest first. Config files with another name are not read.
@@ -165,17 +171,46 @@ static analysis cannot see.
 
 ---
 
+## Would your tests notice
+
+### `check`
+
+```
+decoy check [--base <ref>] [--max-mutants <n>] [--budget <time>]
+              [--runner <name>] [--vitest-config <file>] [--jest-config <file>]
+              [--fail-on-survivors] [--json]
+```
+
+Mutates the changed lines of TypeScript source files (comparisons, boolean
+conditions, arithmetic), runs the Vitest or Jest suite against each mutation, and
+reports the ones no test noticed, with the change and what to review. Run it
+from the package directory. See [`check`](./check.md) for how the base is
+chosen, how to read a result, CI, and limitations.
+
+| Flag | Default | |
+|---|---|---|
+| `--base <ref>` | detected | HEAD with uncommitted changes; a clean branch's merge base with the default branch; on GitHub Actions the pull request's merge base or the push's previous commit |
+| `--max-mutants <n>` | 50 | The first *n* mutations in a fixed order |
+| `--budget <time>` | `5m` | Wall-clock limit, the first test run included: `300`, `90s`, `5m` |
+| `--runner <name>` | detected | `vitest` or `jest`. Detected from the package; where it shows both, its `test` script decides |
+| `--vitest-config <file>` | Vitest's lookup | The Vitest config to run the tests with, inside the package. Implies `--runner vitest` |
+| `--jest-config <file>` | Jest's lookup | The Jest config to run the tests with, inside the package. Implies `--runner jest` |
+| `--fail-on-survivors` | off | Exit 1 on an undetected or unreached mutation, or an incomplete run |
+| `--json` | off | The result as JSON, with `allDetected` |
+
+Exits 0 whatever it finds, unless `--fail-on-survivors`; its errors exit 1.
+
 ## Change intelligence
 
 ### `impact`
 
 ```
-variant impact [--base <ref>] [--head-sha <sha>] [--json]
+decoy impact [--base <ref>] [--head-sha <sha>] [--json]
 ```
 
 Predicts which test files a change requires. **Report-only:** nothing is
 skipped, and the printed advice is to run the full suite. Each run appends its
-prediction to `.variant/history/impact.jsonl`.
+prediction to `.decoy/history/impact.jsonl`.
 
 | Option | Default | Description |
 |---|---|---|
@@ -190,7 +225,7 @@ Each changed file is classified:
 | `non-impacting` | Comments or whitespace only | Selects nothing |
 | `internal` | An exported symbol's body changed, but no signature did | Selects every test that imports the file, directly or transitively |
 | `breaking` | An exported signature changed, or an export was added or removed | Also propagates to dependents that import the changed names |
-| `unanalyzed` | Not TypeScript or JavaScript (`.json`, `.css`, `.d.ts`, …), a source file the index leaves out, or outside the directory variant runs in | Selects the tests of every indexed file whose imports name it; listed as `Unreached` when there are none |
+| `unanalyzed` | Not TypeScript or JavaScript (`.json`, `.css`, `.d.ts`, …), a source file the index leaves out, or outside the directory decoy runs in | Selects the tests of every indexed file whose imports name it; listed as `Unreached` when there are none |
 
 A file that does not parse is `breaking`, whatever the comparison says.
 
@@ -223,7 +258,7 @@ The output also says how many workspace packages were found. Exits 0, or 1 with
 ### `impact verify`
 
 ```
-variant impact verify <report...> [--head-sha <sha>] [--json]
+decoy impact verify <report...> [--head-sha <sha>] [--json]
 ```
 
 Reconciles a logged prediction against what actually failed. Each `<report>` is
@@ -231,7 +266,7 @@ a Vitest `--reporter=json` or Jest `--json` output file. Several are read as
 one run, for a workspace that tests each package on its own and so writes one
 report per package; a test file failing in any of them counts as failed. Prints how many failures
 the prediction caught and how many it would have skipped (**false skips**), and
-appends the counts to `.variant/history/reconciliation.jsonl`.
+appends the counts to `.decoy/history/reconciliation.jsonl`.
 
 | Option | Default | Description |
 |---|---|---|
@@ -246,7 +281,7 @@ report, exits 1 with `IMPACT_REPORT_ERROR`, and nothing is recorded for the run.
 ### `diff`
 
 ```
-variant diff <file> [--base <ref>]
+decoy diff <file> [--base <ref>]
 ```
 
 Classifies one TypeScript file's change and lists the exported symbols that
@@ -273,7 +308,7 @@ return type, value type), `type` (type-space only: interfaces, type aliases), or
 ### `pr check`
 
 ```
-variant pr check [--base <ref>]
+decoy pr check [--base <ref>]
 ```
 
 Classifies every `.ts`/`.tsx` file changed on the branch and rolls them into one
@@ -301,7 +336,7 @@ The parenthesis counts exported symbols added (`+`), removed (`-`) and changed
 ### `pr report`
 
 ```
-variant pr report [--base <ref>] [--markdown] [--output <file>]
+decoy pr report [--base <ref>] [--markdown] [--output <file>]
 ```
 
 What a pull request changes and what has to be verified before it merges:
@@ -323,7 +358,7 @@ Exits 0.
 ### `workspace check`
 
 ```
-variant workspace check [--json]
+decoy workspace check [--json]
 ```
 
 A CI gate: compares what each workspace package imports with what its
@@ -351,13 +386,13 @@ workspace packages found, it prints a message and exits 0.
 
 ## Task orchestration
 
-These run the tasks defined in [`variant.config.ts`](./config-reference.md) as
+These run the tasks defined in [`decoy.config.ts`](./config-reference.md) as
 a cached dependency graph. They are feature-frozen.
 
 ### `build`
 
 ```
-variant build [-c <n>] [--affected] [--dry-run]
+decoy build [-c <n>] [--affected] [--dry-run]
 ```
 
 Runs the `build` task and everything it depends on. A task whose inputs hash
@@ -372,7 +407,7 @@ the same as its last successful run is a cache hit and does not run.
 ### `run`
 
 ```
-variant run <task> [-c <n>] [--dry-run]
+decoy run <task> [-c <n>] [--dry-run]
 ```
 
 Runs a named task and its dependencies. Same options as `build`, except
@@ -381,7 +416,7 @@ Runs a named task and its dependencies. Same options as `build`, except
 ### `insight`
 
 ```
-variant insight
+decoy insight
 ```
 
 Each task's last run time and duration, read from the local cache.
@@ -393,24 +428,24 @@ Each task's last run time and duration, read from the local cache.
 ### `init`
 
 ```
-variant init [--dry-run] [--yes] [--no-install] [--package <spec>]
-variant init --tasks
+decoy init [--dry-run] [--yes] [--no-install] [--package <spec>]
+decoy init --tasks
 ```
 
-Sets variant up in a repository, once. It finds out how the repository
+Sets decoy up in a repository, once. It finds out how the repository
 installs, tests and runs CI, shows every change it would make, and makes them
 when you agree:
 
-- installs `@blzsky/variant`, at the version you ran `init` from, as a dev
+- installs `@msgd/decoy`, at the version you ran `init` from, as a dev
   dependency with your package manager (npm, pnpm, Yarn or Bun);
 - adds the [Vitest adapter](./vitest-adapter.md) to your Vitest config: the
   root config if there is one, otherwise each workspace package's. A package
   that runs Vitest with no config gets a new `vitest.config.mts` that sets the
   reporters and nothing else;
-- adds `.variant/` to `.gitignore`;
+- adds `.decoy/` to `.gitignore`;
 - adds `fetch-depth: 0` to the checkout in any workflow that runs your tests,
   because the adapter compares against an earlier commit;
-- writes `.github/workflows/variant.yml`, which keeps one comment on each pull
+- writes `.github/workflows/decoy.yml`, which keeps one comment on each pull
   request. It uses the action versions, Node version and Bun version of your
   existing test workflow when there is one.
 
@@ -430,10 +465,10 @@ Running it again changes nothing that is already in place.
 | `--dry-run` | Show what was found and what would change, and stop |
 | `-y`, `--yes` | Apply without asking. Needed when there is no terminal to ask in |
 | `--no-install` | Do not run the package manager; print the command instead |
-| `--package <spec>` | Install this in place of the version of variant that is running: a tarball path, or a package spec |
-| `--tasks` | Write `variant.config.ts` for the task runner instead (see below) |
+| `--package <spec>` | Install this in place of the version of decoy that is running: a tarball path, or a package spec |
+| `--tasks` | Write `decoy.config.ts` for the task runner instead (see below) |
 
-`init --tasks` writes `variant.config.ts` to the current directory, for `build`
+`init --tasks` writes `decoy.config.ts` to the current directory, for `build`
 and `run`. In a terminal it asks which tasks to configure, then a command and
 inputs for each, suggesting defaults from your `package.json` scripts, package
 manager and framework. When stdin is not a terminal, it writes a single `build`
@@ -442,37 +477,28 @@ task without asking. If a config already exists, it writes nothing.
 ### `doctor`
 
 ```
-variant doctor
+decoy doctor
 ```
 
-Checks the Node version (≥ 20), that a config validates, and the cache size (a
-warning above 500 MB). Exits 1 if any check fails. A missing config is a
+Checks the Node version (≥ 22), that a config validates, that its task graph
+has no cycle, and the cache size (a warning above 500 MB). Exits 1 if any check fails. A missing config is a
 warning, not a failure: only `build` and `run` read one.
 
 ```
-[✓] Node v22.4.0 meets requirement ≥20
-[✓] Config found: variant.config.ts
+[✓] Node v22.4.0 meets requirement ≥22
+[✓] Config found: decoy.config.ts
 [✓] Config is valid
+[✓] Task graph is valid
 [✓] Cache directory is 0 MB
 ```
-
-### `check`
-
-```
-variant check
-```
-
-Validates the config and the task graph (unknown `dependsOn` targets, cycles)
-without running anything. Prints `Config and graph are valid.` or exits 1 with
-the error.
 
 ### `env`
 
 ```
-variant env
+decoy env
 ```
 
-What variant detected:
+What decoy detected:
 
 ```
 Package Manager : npm
@@ -482,17 +508,18 @@ Framework       : none detected
 
 ---
 
-## Files variant writes
+## Files decoy writes
 
-Everything lives under `.variant/` at the project root; add it to
+Everything lives under `.decoy/` at the project root; add it to
 `.gitignore`.
 
 | Path | Written by | Contents |
 |---|---|---|
-| `.variant/graph/symbols.json` | `impact`, `workspace check` | Incremental index of every file's exports and imports, keyed by content hash. Safe to delete. |
-| `.variant/history/impact.jsonl` | `impact` | One line per prediction, newest 1000 kept. [Record shape](./api.md#history-files). |
-| `.variant/history/reconciliation.jsonl` | `impact verify` | One line of counts per reconciliation, newest 1000 kept. |
-| `.variant/cache/cache.json` | `build`, `run` | Task input hashes and timings. The directory is `cache.directory` in the config. |
+| `.decoy/graph/symbols.json` | `impact`, `workspace check` | Incremental index of every file's exports and imports, keyed by content hash. Safe to delete. |
+| `.decoy/history/impact.jsonl` | `impact` | One line per prediction, newest 1000 kept. [Record shape](./api.md#history-files). |
+| `.decoy/history/reconciliation.jsonl` | `impact verify` | One line of counts per reconciliation, newest 1000 kept. |
+| `.decoy/cache/cache.json` | `build`, `run` | Task input hashes and timings. The directory is `cache.directory` in the config. |
+| `.decoy/check-tmp/` | `check` | The copy the tests run in, while `check` runs. Removed afterwards, and ignored by git meanwhile. |
 
-`init` writes `variant.config.ts`, and `pr report --output` writes the file you
+`init` writes `decoy.config.ts`, and `pr report --output` writes the file you
 name. Nothing else is written.

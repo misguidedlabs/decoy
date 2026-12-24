@@ -1,11 +1,11 @@
 /**
  * @module
- * `variant impact` — the headline prediction: which tests a
+ * `decoy impact` — the headline prediction: which tests a
  * change requires, from the full change-intelligence pipeline (signature differ → blast
  * radius → test impact).
  *
  * REPORT-ONLY by design. Every run appends its prediction to
- * `.variant/history/impact.jsonl`; the measured false-skip rate over those
+ * `.decoy/history/impact.jsonl`; the measured false-skip rate over those
  * shadow runs is what earns the right to actually skip tests. The confidence
  * this returns is a graph-resolution score, not a promise.
  */

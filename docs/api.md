@@ -1,19 +1,19 @@
 # API reference
 
-variant has two programmatic surfaces:
+decoy has two programmatic surfaces:
 
 1. **The package exports**: `defineConfig` and the config types, imported from
-   `@blzsky/variant`.
+   `@msgd/decoy`.
 2. **The machine-readable output**: the JSON that `impact`, `impact verify`,
    `workspace check` and `pr report` print, the `pr report` markdown, and the
-   history files under `.variant/history/`. This is what CI scripts consume.
+   history files under `.decoy/history/`. This is what CI scripts consume.
 
 For commands and flags, see the [CLI reference](./cli-reference.md).
 
-> **Stability.** variant is `0.x`: either surface can change in a minor
+> **Stability.** decoy is `0.x`: either surface can change in a minor
 > release, and every change is recorded in the [CHANGELOG](../CHANGELOG.md).
-> Only what `@blzsky/variant` exports is supported. Deep imports
-> (`@blzsky/variant/dist/...`) are internal and can change at any time.
+> Only what `@msgd/decoy` exports is supported. Deep imports
+> (`@msgd/decoy/dist/...`) are internal and can change at any time.
 
 - [Package exports](#package-exports)
   - [`defineConfig`](#defineconfig)
@@ -36,25 +36,25 @@ The package is ESM-only. Types ship with it.
 import {
 	defineConfig,
 	type CacheConfig,
-	type ResolvedVariantConfig,
+	type ResolvedDecoyConfig,
 	type Strategy,
 	type TaskConfig,
-	type VariantConfig,
-} from "@blzsky/variant";
+	type DecoyConfig,
+} from "@msgd/decoy";
 ```
 
 ### `defineConfig`
 
 ```ts
-function defineConfig(config: VariantConfig): VariantConfig;
+function defineConfig(config: DecoyConfig): DecoyConfig;
 ```
 
-Returns its argument unchanged. It exists so `variant.config.ts` gets type
+Returns its argument unchanged. It exists so `decoy.config.ts` gets type
 checking and editor completion:
 
 ```ts
-// variant.config.ts
-import { defineConfig } from "@blzsky/variant";
+// decoy.config.ts
+import { defineConfig } from "@msgd/decoy";
 
 export default defineConfig({
 	tasks: {
@@ -65,17 +65,16 @@ export default defineConfig({
 ```
 
 Validation happens when the CLI loads the file, not in `defineConfig`. An
-unknown `dependsOn` target, for example, is reported by `variant check` or
-`variant doctor`.
+unknown `dependsOn` target, for example, is reported by `decoy doctor`.
 
 ### Config types
 
-`VariantConfig` is what you write: every field is optional. `ResolvedVariantConfig`
+`DecoyConfig` is what you write: every field is optional. `ResolvedDecoyConfig`
 is the same object after validation, with defaults filled in. Each field is
 documented in the [config reference](./config-reference.md).
 
 ```ts
-type VariantConfig = {
+type DecoyConfig = {
 	strategy?: "adaptive" | "strict";
 	cache?: {
 		mode?: "content";
@@ -99,17 +98,17 @@ type TaskConfig = {
 
 | Type | Definition |
 |---|---|
-| `ResolvedVariantConfig` | `VariantConfig` with defaults applied: `strategy` is `"adaptive"`, `cache` is `{ mode: "content", directory: ".variant/cache" }`, `tasks` is `{}`. `workspace`, `git`, `semanticDiff` and `scheduler` stay `undefined` when omitted; their inner defaults apply only when the object is present. |
+| `ResolvedDecoyConfig` | `DecoyConfig` with defaults applied: `strategy` is `"adaptive"`, `cache` is `{ mode: "content", directory: ".decoy/cache" }`, `tasks` is `{}`. `workspace`, `git`, `semanticDiff` and `scheduler` stay `undefined` when omitted; their inner defaults apply only when the object is present. |
 | `Strategy` | `"adaptive" \| "strict"` |
 | `TaskConfig` | One entry of `tasks`, as above |
-| `CacheConfig` | `ResolvedVariantConfig["cache"]`: `{ mode: "content"; directory: string; ttlDays?: number }` |
+| `CacheConfig` | `ResolvedDecoyConfig["cache"]`: `{ mode: "content"; directory: string; ttlDays?: number }` |
 
 ---
 
 ## JSON output
 
 All JSON is printed to stdout with two-space indentation. Paths are relative to
-the directory variant ran in and always use `/`, on Windows too. Arrays of paths
+the directory decoy ran in and always use `/`, on Windows too. Arrays of paths
 and names are sorted. `-q` keeps the JSON and drops everything else; `-qq`
 suppresses the JSON too.
 
@@ -137,7 +136,7 @@ type ImpactReport = {
 	verdict: BuildVerdict;
 	/** Workspace packages discovery found; 0 outside a workspace. */
 	packagesFound: number;
-	/** False when the prediction could not be appended to .variant/history/impact.jsonl. */
+	/** False when the prediction could not be appended to .decoy/history/impact.jsonl. */
 	historyLogged: boolean;
 	radius: BlastRadius;
 	tests: TestImpact;
@@ -270,21 +269,21 @@ Notes are human-readable strings, sorted. The forms they take:
 | Where | Note |
 |---|---|
 | `radius.notes` | `<n> changed file(s) is/are not TypeScript or JavaScript and was/were not analyzed (<file>, …)` |
-| `radius.notes` | `<n> changed source file(s) is/are not in variant's index (ignored by git, in a build directory, or too large) and was/were not analyzed (<file>, …)` |
-| `radius.notes` | `<n> changed file(s) is/are outside the directory variant ran in and was/were not analyzed (<file>, …)` |
+| `radius.notes` | `<n> changed source file(s) is/are not in decoy's index (ignored by git, in a build directory, or too large) and was/were not analyzed (<file>, …)` |
+| `radius.notes` | `<n> changed file(s) is/are outside the directory decoy ran in and was/were not analyzed (<file>, …)` |
 | `radius.notes` | `<dependent>: dynamic import of <file> — names unknowable` |
 | `radius.notes` | `<n> affected file(s) has/have unresolved imports: <file> (<specifier>, …), …` |
 | `radius.notes` | `<n> file(s) in a package this change touches load a module through a fully computed import() or require() specifier (<file>, …); a changed file reached only that way selects no tests` |
-| `radius.notes` | `<n> changed file(s) belong(s) to <name>, a local package variant did not find as a workspace package (<file>, …); files importing it by name are not reached` |
+| `radius.notes` | `<n> changed file(s) belong(s) to <name>, a local package decoy did not find as a workspace package (<file>, …); files importing it by name are not reached` |
 | `radius.notes` | `<file>: <reason the export surface could not be fully resolved>` |
 | `radius.repositoryNotes` | `<n> file(s) load a module through a fully computed import() or require() specifier (<file>, …); a change reached only that way selects no tests` |
-| `radius.repositoryNotes` | `<n> dependency/dependencies declared with a local protocol is/are not a workspace package variant found (<name>, …); …` |
+| `radius.repositoryNotes` | `<n> dependency/dependencies declared with a local protocol is/are not a workspace package decoy found (<name>, …); …` |
 | `radius.repositoryNotes` | `<n> bare import name(s) is/are neither workspace packages nor declared dependencies (<name>, …); …` |
 | `tests.notes` | `<file>: build/test configuration changed — running all tests` |
 | `tests.notes` | `<n> selected test file(s) have unresolved imports in their closure — fixtures or assets may be missed` |
-| `tests.notes` | `<n> changed test file(s) is/are JavaScript, which variant does not index, and was/were not selected (<file>, …)` |
+| `tests.notes` | `<n> changed test file(s) is/are JavaScript, which decoy does not index, and was/were not selected (<file>, …)` |
 | `tests.notes` | `<n> JavaScript test file(s) in a package this change touches cannot be selected (<file>, …)` |
-| `tests.repositoryNotes` | `<n> JavaScript test file(s) is/are not indexed (<file>, …); variant cannot select it/them, and code only it/they import(s) looks untested` |
+| `tests.repositoryNotes` | `<n> JavaScript test file(s) is/are not indexed (<file>, …); decoy cannot select it/them, and code only it/they import(s) looks untested` |
 
 ### `impact verify --json`
 
@@ -467,7 +466,7 @@ value type), `type` for a type-space-only change (interfaces, type aliases), and
 | `low` | It is a test file |
 | `low` | Its exports only gained names (a new file, or new exports), and a test reaches it |
 | `high` | Its exports changed, and a file in another package imports it |
-| `medium` | Its exports changed; or variant cannot read the file |
+| `medium` | Its exports changed; or decoy cannot read the file |
 | `medium` | Only its implementation changed, and a file in another package imports it |
 | `low` | Only its implementation changed, and at least one test reaches it |
 
@@ -489,7 +488,7 @@ reaches. It does not know which of them your CI runs.
 `checks` are the `typecheck`, `build`, `lint` and end-to-end scripts, recognized
 by name, of each package holding an affected file. When every package is in the
 plan and the root has a script of the same kind that fans out (through Turbo,
-Nx, or a recursive package-manager flag), the root's is listed alone. variant plans them and runs
+Nx, or a recursive package-manager flag), the root's is listed alone. decoy plans them and runs
 none. Unit-test scripts are left out, because `tests` lists the files.
 
 With `--output <file>`, the file holds the JSON without a trailing newline, and
@@ -498,7 +497,7 @@ stdout gets `Report written to <file>`.
 #### Markdown (`--markdown`)
 
 ```markdown
-## Variant PR Report
+## Decoy PR Report
 
 2 changed files against `main`.
 
@@ -533,16 +532,16 @@ Each line is the import chain from a test to a file this change touches.
 
 ### Not verified
 
-- `packages/utils/src/legacy.ts`: no test reaches it: it is untested, or used in a way variant cannot follow. Nothing variant indexes imports it.
+- `packages/utils/src/legacy.ts`: no test reaches it: it is untested, or used in a way decoy cannot follow. Nothing decoy indexes imports it.
 
-<sub>Graph resolution: low. It says how much of this change variant could follow, not how safe the change is. Reaching a file is not the same as testing what changed in it.</sub>
+<sub>Graph resolution: low. It says how much of this change decoy could follow, not how safe the change is. Reaching a file is not the same as testing what changed in it.</sub>
 ```
 
-- The first line is always `## Variant PR Report`, which is what lets a
+- The first line is always `## Decoy PR Report`, which is what lets a
   workflow find and update its own comment.
 - Tables and lists stop at 25 rows and say how many were left out; the JSON
   has all of them.
-- A group of tests run by Jest is followed by a line saying that variant has
+- A group of tests run by Jest is followed by a line saying that decoy has
   no Jest adapter yet, so those runs are not compared with the plan.
 - **Reached by** is `—` for a file nothing imports by nature (a lockfile, a
   workflow), and "Not verified" speaks only for source files.
@@ -560,7 +559,7 @@ Both files are JSON Lines: one JSON object per line, appended by each run and
 trimmed to the newest 1000 records. Writes are best-effort: a failure sets
 `historyLogged: false` in the command's JSON and does not fail the command.
 
-### `.variant/history/impact.jsonl`
+### `.decoy/history/impact.jsonl`
 
 One record per `impact` run:
 
@@ -587,7 +586,7 @@ type ImpactPrediction = {
 };
 ```
 
-### `.variant/history/reconciliation.jsonl`
+### `.decoy/history/reconciliation.jsonl`
 
 One record per `impact verify` run. Counts rather than lists, so the rate can
 be summed across runs:
@@ -615,7 +614,7 @@ type ImpactReconciliation = {
 };
 ```
 
-`totalTests` is every file variant takes for a test, which can be more than a
+`totalTests` is every file decoy takes for a test, which can be more than a
 run executes: helpers under `__tests__/`, or suites another job runs. The share
 of a run the prediction would have skipped is therefore
 `1 - predictedRan / ranTests`, not `1 - predictedTests / totalTests`.
@@ -624,7 +623,7 @@ The false-skip rate across every reconciled run:
 
 ```bash
 node -e '
-const lines = require("node:fs").readFileSync(".variant/history/reconciliation.jsonl", "utf8").trim().split("\n");
+const lines = require("node:fs").readFileSync(".decoy/history/reconciliation.jsonl", "utf8").trim().split("\n");
 const runs = lines.map((line) => JSON.parse(line));
 const failed = runs.reduce((sum, run) => sum + run.failedTests, 0);
 const missed = runs.reduce((sum, run) => sum + run.falseSkips, 0);

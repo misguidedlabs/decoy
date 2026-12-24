@@ -1,9 +1,9 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
-	ResolvedVariantConfig,
+	ResolvedDecoyConfig,
 	TaskProvenance,
 } from "../../../types/index.js";
 import { hashTaskInputs } from "../../cache/hashing.js";
@@ -15,16 +15,27 @@ import type { TaskExecutor } from "../executor.js";
 import type { TaskRunResult } from "../runner.js";
 import { runTasksWithDeps } from "../runner.js";
 
+const tempDirs: string[] = [];
+
 function makeTempDir(): string {
-	return mkdtempSync(path.join(tmpdir(), "variant-runner-test-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-runner-test-"));
+	tempDirs.push(dir);
+	return dir;
 }
+
+// Two per test, never removed: /tmp held 714 of them after a day of runs.
+afterEach(() => {
+	for (const dir of tempDirs.splice(0)) {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
 
 function makeConfig(
 	strategy: "adaptive" | "strict" = "adaptive",
-): ResolvedVariantConfig {
+): ResolvedDecoyConfig {
 	return {
 		strategy,
-		cache: { mode: "content", directory: ".variant/cache" },
+		cache: { mode: "content", directory: ".decoy/cache" },
 		tasks: {},
 	};
 }
@@ -50,7 +61,7 @@ describe("runTasksWithDeps", () => {
 
 	beforeEach(() => {
 		cwd = makeTempDir();
-		cacheDir = path.join(makeTempDir(), ".variant/cache");
+		cacheDir = path.join(makeTempDir(), ".decoy/cache");
 	});
 
 	// ── 1. Cache hit ─────────────────────────────────────────────────────────
@@ -67,7 +78,7 @@ describe("runTasksWithDeps", () => {
 			tasks: { build: { hash, lastRun: Date.now() } },
 		});
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: { build: { inputs: patterns } },
 		};
@@ -103,7 +114,7 @@ describe("runTasksWithDeps", () => {
 			tasks: { build: { hash: "stale-hash", lastRun: Date.now() } },
 		});
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: { build: { inputs: ["main.ts"] } },
 		};
@@ -140,7 +151,7 @@ describe("runTasksWithDeps", () => {
 				callOrder.push(`end:${name}`);
 			});
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: {
 				lint: {},
@@ -185,7 +196,7 @@ describe("runTasksWithDeps", () => {
 
 	// ── 4. Task failure ──────────────────────────────────────────────────────
 	it("propagates TaskExecutionError on task failure", async () => {
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: { build: {} },
 		};
@@ -223,7 +234,7 @@ describe("runTasksWithDeps", () => {
 			tasks: { build: { hash, lastRun: Date.now() } },
 		});
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("strict"),
 			tasks: { build: { inputs: patterns } },
 		};
@@ -252,7 +263,7 @@ describe("runTasksWithDeps", () => {
 	it("records lastRun/lastDurationMs in strict mode (no hash)", async () => {
 		mkdirSync(cacheDir, { recursive: true });
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("strict"),
 			tasks: { build: {} },
 		};
@@ -286,7 +297,7 @@ describe("runTasksWithDeps", () => {
 	it("persists cache to disk even when a task throws (Issue 11)", async () => {
 		writeFileSync(path.join(cwd, "ok.ts"), "export const ok = 1;");
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: {
 				ok: { inputs: ["ok.ts"] },
@@ -325,7 +336,7 @@ describe("runTasksWithDeps", () => {
 
 	// ── taskFilter: filtered tasks are recorded as skipped ──────────────────
 	it("marks tasks as skipped when taskFilter returns false", async () => {
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: { lint: {}, build: { dependsOn: ["lint"] } },
 		};
@@ -381,7 +392,7 @@ describe("runTasksWithDeps", () => {
 			},
 		});
 
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: { build: {} },
 		};
@@ -402,7 +413,7 @@ describe("runTasksWithDeps", () => {
 
 	// ── useScheduler path ────────────────────────────────────────────────────
 	it("runs tasks via event-driven scheduler when useScheduler is true", async () => {
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: { lint: {}, build: { dependsOn: ["lint"] } },
 		};
@@ -449,7 +460,7 @@ describe("runTasksWithDeps", () => {
 		// level has 5 items and exercises the limit < items.length branch
 		// of mapLimit. Without a real cap, peak would reach 5.
 		const leaves = ["a", "b", "c", "d", "e"];
-		const config: ResolvedVariantConfig = {
+		const config: ResolvedDecoyConfig = {
 			...makeConfig("adaptive"),
 			tasks: {
 				...Object.fromEntries(leaves.map((n) => [n, {}])),
@@ -623,7 +634,7 @@ describe("runTasksWithDeps", () => {
 			});
 		});
 
-		it("wraps a non-VariantError from an injected executor", async () => {
+		it("wraps a non-DecoyError from an injected executor", async () => {
 			const graph = makeGraph([{ name: "build" }]);
 			const config = makeConfig();
 			const entry = provenanceFor("build");

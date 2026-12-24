@@ -279,7 +279,7 @@ describe("computeTestImpact", () => {
 		expect(impact.unreached).toEqual(["src/orphan.css"]);
 	});
 
-	// A changed file no test imports selects nothing. variant cannot tell an
+	// A changed file no test imports selects nothing. decoy cannot tell an
 	// untested file from one that is reached in a way it does not follow, so
 	// it says which files those are and does not call the result confident.
 	describe("a changed TypeScript file no test reaches", () => {
@@ -352,7 +352,7 @@ describe("computeTestImpact", () => {
 		});
 	});
 
-	// variant indexes TypeScript only. A package tested with `*.test.mjs` under
+	// decoy indexes TypeScript only. A package tested with `*.test.mjs` under
 	// Node's own runner has tests it cannot count, select, or follow imports
 	// from, and the code only they import looks untested.
 	describe("JavaScript tests", () => {
@@ -381,7 +381,7 @@ describe("computeTestImpact", () => {
 			);
 			expect(impact.javascriptTests).toBe(2);
 			expect(impact.repositoryNotes).toEqual([
-				"2 JavaScript test files are not indexed (apps/factory/tests/models.test.mjs, apps/factory/tests/other.test.mjs); variant cannot select them, and code only they import looks untested",
+				"2 JavaScript test files are not indexed (apps/factory/tests/models.test.mjs, apps/factory/tests/other.test.mjs); decoy cannot select them, and code only they import looks untested",
 			]);
 			expect(impact.notes).toEqual([]);
 			expect(impact.resolution).toBe("high");
@@ -402,7 +402,7 @@ describe("computeTestImpact", () => {
 			]);
 			expect(impact.unreached).toEqual([]);
 			expect(impact.notes).toContain(
-				"1 changed test file is JavaScript, which variant does not index, and was not selected (apps/factory/tests/models.test.mjs)",
+				"1 changed test file is JavaScript, which decoy does not index, and was not selected (apps/factory/tests/models.test.mjs)",
 			);
 			expect(impact.resolution).toBe("low");
 		});

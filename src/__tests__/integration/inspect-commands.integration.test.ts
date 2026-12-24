@@ -1,18 +1,16 @@
 /**
- * Boundary: the read-only commands (`check`, `doctor`, `env`, `insight`,
+ * Boundary: the read-only commands (`doctor`, `env`, `insight`,
  * `init`) meeting real config discovery, validation, and environment
  * detection.
  */
 
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
-import { registerCheckAction } from "../../cli/commands/check.js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { registerDoctorAction } from "../../cli/commands/doctor.js";
 import { registerEnvAction } from "../../cli/commands/env.js";
 import { registerInitAction } from "../../cli/commands/init.js";
 import { registerInsightAction } from "../../cli/commands/insight.js";
-import { ConfigError } from "../../core/errors.js";
 import {
 	captureGlobalOutput,
 	cleanupTempWorkspaces,
@@ -24,45 +22,20 @@ import {
 
 function writeConfig(dir: string, config: Record<string, unknown>): void {
 	writeFiles(dir, {
-		"variant.config.json": JSON.stringify(config),
+		"decoy.config.json": JSON.stringify(config),
 	});
 }
+
+// Unset until a command sets it, so a test asserting 0 must not depend on
+// which test ran before it.
+beforeEach(() => {
+	process.exitCode = 0;
+});
 
 afterEach(() => {
 	cleanupTempWorkspaces();
 	restoreGlobalPrinter();
 	process.exitCode = 0;
-});
-
-describe("check command", () => {
-	it("accepts a valid config and task graph", async () => {
-		const dir = createTempWorkspace("check");
-		writeConfig(dir, { tasks: { build: {}, lint: {} } });
-		const output = captureGlobalOutput();
-
-		await withCwd(dir, () => registerCheckAction());
-
-		expect(output.stdout()).toMatch(/valid/i);
-	});
-
-	it("accepts dependsOn references that resolve", async () => {
-		const dir = createTempWorkspace("check");
-		writeConfig(dir, { tasks: { lint: {}, build: { dependsOn: ["lint"] } } });
-		const output = captureGlobalOutput();
-
-		await withCwd(dir, () => registerCheckAction());
-
-		expect(output.stdout()).toMatch(/valid/i);
-	});
-
-	it("rejects a dependsOn reference to an unknown task", async () => {
-		const dir = createTempWorkspace("check");
-		writeConfig(dir, { tasks: { build: { dependsOn: ["nonexistent"] } } });
-
-		await expect(
-			withCwd(dir, () => registerCheckAction()),
-		).rejects.toBeInstanceOf(ConfigError);
-	});
 });
 
 describe("doctor command", () => {
@@ -86,7 +59,7 @@ describe("doctor command", () => {
 
 		await withCwd(dir, () => registerDoctorAction());
 
-		expect(output.stdout()).toMatch(/No variant\.config/i);
+		expect(output.stdout()).toMatch(/No decoy\.config/i);
 		expect(output.stdout()).toMatch(/impact.*work without one/i);
 		expect(process.exitCode).toBe(0);
 	});
@@ -99,6 +72,25 @@ describe("doctor command", () => {
 		await withCwd(dir, () => registerDoctorAction());
 
 		expect(output.stdout()).toMatch(/Config validation failed/i);
+		expect(process.exitCode).toBe(1);
+	});
+
+	// The schema rejects an unknown task; only the graph can see a cycle, and
+	// one in a branch no run has touched yet should fail here, not later.
+	it("flags a dependency cycle anywhere in the task graph", async () => {
+		const dir = createTempWorkspace("doctor");
+		writeConfig(dir, {
+			tasks: {
+				lint: {},
+				build: { dependsOn: ["test"] },
+				test: { dependsOn: ["build"] },
+			},
+		});
+		const output = captureGlobalOutput();
+
+		await withCwd(dir, () => registerDoctorAction());
+
+		expect(output.stdout()).toMatch(/Task graph is invalid/i);
 		expect(process.exitCode).toBe(1);
 	});
 });
@@ -132,7 +124,7 @@ describe("insight command", () => {
 		const dir = createTempWorkspace("insight");
 		writeConfig(dir, {
 			tasks: {},
-			cache: { directory: path.join(dir, ".variant/cache") },
+			cache: { directory: path.join(dir, ".decoy/cache") },
 		});
 		const output = captureGlobalOutput();
 
@@ -143,10 +135,10 @@ describe("insight command", () => {
 
 	it("shows cached task history once the cache has entries", async () => {
 		const dir = createTempWorkspace("insight");
-		const cacheDir = path.join(dir, ".variant/cache");
+		const cacheDir = path.join(dir, ".decoy/cache");
 		writeConfig(dir, { tasks: {}, cache: { directory: cacheDir } });
 		writeFiles(dir, {
-			".variant/cache/cache.json": JSON.stringify({
+			".decoy/cache/cache.json": JSON.stringify({
 				tasks: {
 					build: { lastRun: Date.now() - 60_000, lastDurationMs: 1234 },
 				},
@@ -168,13 +160,13 @@ describe("init --tasks command", () => {
 
 		await withCwd(dir, () => registerInitAction({ tasks: true }));
 
-		expect(existsSync(path.join(dir, "variant.config.ts"))).toBe(true);
+		expect(existsSync(path.join(dir, "decoy.config.ts"))).toBe(true);
 		expect(output.stdout()).toMatch(/Created/);
 	});
 
 	it("refuses to overwrite an existing TypeScript config", async () => {
 		const dir = createTempWorkspace("init");
-		writeFiles(dir, { "variant.config.ts": "// existing" });
+		writeFiles(dir, { "decoy.config.ts": "// existing" });
 		const output = captureGlobalOutput();
 
 		await withCwd(dir, () => registerInitAction({ tasks: true }));
@@ -184,12 +176,12 @@ describe("init --tasks command", () => {
 
 	it("refuses to overwrite an existing JSON config", async () => {
 		const dir = createTempWorkspace("init");
-		writeFiles(dir, { "variant.config.json": "{}" });
+		writeFiles(dir, { "decoy.config.json": "{}" });
 		const output = captureGlobalOutput();
 
 		await withCwd(dir, () => registerInitAction({ tasks: true }));
 
-		expect(output.stdout()).toMatch(/variant\.config\.json.*already exists/);
-		expect(existsSync(path.join(dir, "variant.config.ts"))).toBe(false);
+		expect(output.stdout()).toMatch(/decoy\.config\.json.*already exists/);
+		expect(existsSync(path.join(dir, "decoy.config.ts"))).toBe(false);
 	});
 });

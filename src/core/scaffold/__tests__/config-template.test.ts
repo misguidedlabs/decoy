@@ -42,14 +42,12 @@ describe("inputsFor", () => {
 });
 
 describe("renderConfigTemplate", () => {
-	it("emits a defineConfig module importing from variant", () => {
+	it("emits a defineConfig module importing from decoy", () => {
 		const template = renderConfigTemplate([
 			{ name: "build", command: "pnpm build", inputs: ["src/**/*"] },
 		]);
 
-		expect(template).toContain(
-			'import { defineConfig } from "@blzsky/variant";',
-		);
+		expect(template).toContain('import { defineConfig } from "@msgd/decoy";');
 		expect(template).toContain("export default defineConfig({");
 		expect(template).toContain('strategy: "adaptive"');
 	});

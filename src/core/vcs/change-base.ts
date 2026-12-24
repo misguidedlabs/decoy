@@ -17,7 +17,7 @@ import { defaultBranchRef, mergeBase, resolveCommit } from "./git.js";
 export type BaseSource =
 	/** `--base`. */
 	| "flag"
-	/** `VARIANT_BASE`, for a CI system this module cannot read. */
+	/** `DECOY_BASE`, for a CI system this module cannot read. */
 	| "environment"
 	| "pull-request"
 	| "push"
@@ -102,12 +102,12 @@ export async function resolveChangeBase(
 	if (explicit !== undefined) {
 		return { ref: explicit, source: "flag", label: explicit };
 	}
-	const fromEnvironment = deps.env["VARIANT_BASE"];
+	const fromEnvironment = deps.env["DECOY_BASE"];
 	if (fromEnvironment !== undefined && fromEnvironment !== "") {
 		return {
 			ref: fromEnvironment,
 			source: "environment",
-			label: `${fromEnvironment} (VARIANT_BASE)`,
+			label: `${fromEnvironment} (DECOY_BASE)`,
 		};
 	}
 

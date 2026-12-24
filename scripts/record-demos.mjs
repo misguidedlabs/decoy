@@ -69,7 +69,7 @@ function writeFile(cwd, relativePath, content) {
 }
 
 function createWorkspace() {
-	const dir = mkdtempSync(path.join(tmpdir(), "variant-demo-"));
+	const dir = mkdtempSync(path.join(tmpdir(), "decoy-demo-"));
 	cpSync(path.join(root, "examples", "monorepo"), dir, { recursive: true });
 	git(dir, "init", "-q", "-b", "main");
 	git(dir, "add", "-A");
@@ -116,7 +116,7 @@ function addUndeclaredImport(dir) {
 
 /**
  * One demo is a list of steps: the command line as displayed, and the real
- * command that produces its output. The display says `variant` because that
+ * command that produces its output. The display says `decoy` because that
  * is what a user types; the process run is the freshly built dist/cli.js.
  */
 function record(dir, steps) {
@@ -147,7 +147,7 @@ function record(dir, steps) {
 	return [header, ...events].map((line) => JSON.stringify(line)).join("\n");
 }
 
-const variant =
+const decoy =
 	(...args) =>
 	(dir) =>
 		run(dir, process.execPath, [cli, "--color", "always", ...args]);
@@ -160,22 +160,22 @@ const demos = {
 				git(dir, "-c", "color.ui=always", "diff", "main", "--stat"),
 		},
 		{
-			display: "variant impact --base main",
-			output: variant("impact", "--base", "main"),
+			display: "decoy impact --base main",
+			output: decoy("impact", "--base", "main"),
 		},
 	],
 	"pr-check": [
 		{
-			display: "variant pr check --base main",
-			output: variant("pr", "check", "--base", "main"),
+			display: "decoy pr check --base main",
+			output: decoy("pr", "check", "--base", "main"),
 		},
 	],
 	"workspace-check": [
 		{
-			display: "variant workspace check",
+			display: "decoy workspace check",
 			output: (dir) => {
 				addUndeclaredImport(dir);
-				return variant("workspace", "check")(dir);
+				return decoy("workspace", "check")(dir);
 			},
 		},
 	],

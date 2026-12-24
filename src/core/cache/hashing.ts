@@ -52,7 +52,7 @@ export async function hashTaskInputs(
 		await fg(patterns, {
 			cwd,
 			onlyFiles: true,
-			ignore: ["node_modules/**", ".git/**", ".variant/**"],
+			ignore: ["node_modules/**", ".git/**", ".decoy/**"],
 		})
 	).sort();
 

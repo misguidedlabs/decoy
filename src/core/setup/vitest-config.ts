@@ -16,7 +16,7 @@ import type {
 	SourceFile,
 } from "ts-morph";
 
-export const ADAPTER_MODULE = "@blzsky/variant/vitest";
+export const ADAPTER_MODULE = "@msgd/decoy/vitest";
 
 export type ConfigEdit =
 	| { kind: "edited"; text: string }
@@ -91,8 +91,8 @@ function addImport(file: SourceFile, name: string, isDefault: boolean): void {
 	});
 }
 
-/** Vitest's defaults plus the adapter; see `variantReporters`. */
-const WITH_DEFAULTS = "variantReporters";
+/** Vitest's defaults plus the adapter; see `decoyReporters`. */
+const WITH_DEFAULTS = "decoyReporters";
 
 /**
  * The config for a package that runs Vitest with none. It sets nothing but
@@ -138,10 +138,10 @@ export async function withAdapter(
 		};
 	}
 
-	// `variant` is the name the docs use; a config that already has one keeps
+	// `decoy` is the name the docs use; a config that already has one keeps
 	// its own and gets the named export.
-	const clash = file.getLocals().some((local) => local.getName() === "variant");
-	const name = clash ? "variantReporter" : "variant";
+	const clash = file.getLocals().some((local) => local.getName() === "decoy");
+	const name = clash ? "decoyReporter" : "decoy";
 
 	const test = objectProperty(config, "test", tsm);
 	if (test === "unreadable") {
@@ -158,7 +158,7 @@ export async function withAdapter(
 		};
 	}
 	// A config naming no reporters runs with Vitest's defaults, and has to
-	// keep them: see `variantReporters`.
+	// keep them: see `decoyReporters`.
 	if (test === undefined) {
 		config.addPropertyAssignment({
 			name: "test",
@@ -225,6 +225,6 @@ export function manualInstructions(file: string): string[] {
 		`Add the adapter to ${file} yourself:`,
 		`  import { ${WITH_DEFAULTS} } from "${ADAPTER_MODULE}";`,
 		`  test: { reporters: ${WITH_DEFAULTS}() }`,
-		"If the config already lists reporters, import the default export as `variant` and add `variant()` to that list instead.",
+		"If the config already lists reporters, import the default export as `decoy` and add `decoy()` to that list instead.",
 	];
 }

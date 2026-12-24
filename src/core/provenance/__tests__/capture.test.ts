@@ -11,7 +11,7 @@ function build(
 		tasks,
 		graph: buildGraph({
 			strategy: "adaptive",
-			cache: { mode: "content", directory: ".variant/cache" },
+			cache: { mode: "content", directory: ".decoy/cache" },
 			tasks,
 		}),
 		strategy: "adaptive",

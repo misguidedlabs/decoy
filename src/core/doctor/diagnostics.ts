@@ -1,6 +1,6 @@
 /**
  * @module
- * `variant doctor` — the environment diagnosis behind the command. Each
+ * `decoy doctor` — the environment diagnosis behind the command. Each
  * check answers one question and returns a {@link Diagnostic}; the command
  * renders them and maps `error` onto a non-zero exit code.
  *
@@ -10,8 +10,10 @@
 
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
-import type { ResolvedVariantConfig } from "../../types/index.js";
-import { findVariantConfigPath, loadConfig } from "../config/loader.js";
+import type { ResolvedDecoyConfig } from "../../types/index.js";
+import { findDecoyConfigPath, loadConfig } from "../config/loader.js";
+import { buildGraph } from "../graph/planner.js";
+import { validateTaskGraph } from "../graph/validation.js";
 
 export type DiagnosticLevel = "ok" | "warn" | "error";
 
@@ -22,7 +24,7 @@ export interface Diagnostic {
 	detail?: string;
 }
 
-export const MINIMUM_NODE_MAJOR = 20;
+export const MINIMUM_NODE_MAJOR = 22;
 
 /** Cache directories above this are worth a warning, not a failure. */
 const CACHE_WARN_MB = 500;
@@ -87,16 +89,16 @@ export async function checkCacheSize(
 }
 
 async function checkConfig(cwd: string): Promise<Diagnostic[]> {
-	const configPath = findVariantConfigPath(cwd);
+	const configPath = findDecoyConfigPath(cwd);
 	if (!configPath) {
 		// Not an error: only the task runner reads a config, and failing here
 		// told someone who had just run `impact` that their setup was broken.
 		return [
 			{
 				level: "warn",
-				label: "No variant.config.ts found",
+				label: "No decoy.config.ts found",
 				detail:
-					"`impact`, `diff`, `pr` and `workspace check` work without one. `build` and `run` need it: `variant init --tasks` creates one.",
+					"`impact`, `diff`, `pr` and `workspace check` work without one. `build` and `run` need it: `decoy init --tasks` creates one.",
 			},
 		];
 	}
@@ -105,7 +107,7 @@ async function checkConfig(cwd: string): Promise<Diagnostic[]> {
 		{ level: "ok", label: `Config found: ${path.basename(configPath)}` },
 	];
 
-	let config: ResolvedVariantConfig;
+	let config: ResolvedDecoyConfig;
 	try {
 		config = await loadConfig(cwd);
 	} catch (err) {
@@ -118,6 +120,16 @@ async function checkConfig(cwd: string): Promise<Diagnostic[]> {
 	}
 
 	diagnostics.push({ level: "ok", label: "Config is valid" });
+	try {
+		validateTaskGraph(config.tasks, buildGraph(config));
+		diagnostics.push({ level: "ok", label: "Task graph is valid" });
+	} catch (err) {
+		diagnostics.push({
+			level: "error",
+			label: "Task graph is invalid",
+			detail: err instanceof Error ? err.message : String(err),
+		});
+	}
 	diagnostics.push(await checkCacheSize(cwd, config.cache.directory));
 
 	return diagnostics;

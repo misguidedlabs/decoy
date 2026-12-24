@@ -2,7 +2,7 @@
  * @module
  * The package-level checks a change calls for: the typecheck, build, lint and
  * end-to-end scripts of each package it affects, as commands a person could
- * run. Planning only. variant runs none of them.
+ * run. Planning only. decoy runs none of them.
  */
 
 import type { PackageManagerName } from "../setup/discover.js";
