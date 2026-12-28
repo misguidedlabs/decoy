@@ -1,8 +1,13 @@
 # Getting started
 
-decoy reads a TypeScript diff at the AST level and tells you which tests that
-change actually needs. This guide runs it against your own repository — no
-config file, no setup — and then covers the task runner underneath it.
+decoy's main command is `check`: it mutates the lines you just changed, runs
+your tests against each mutation, and reports the ones nobody noticed. It needs
+no setup, only `npx @msgd/decoy check`, and has [its own guide](./check.md).
+
+This guide is for the commands beside it. decoy also reads a TypeScript diff at
+the AST level and tells you which tests that change actually needs. The guide
+runs that against your own repository — no config file, no setup — and then
+covers the task runner underneath it.
 
 Prefer a guided run on a sample project first? The
 [tutorial](./tutorial.md) walks through every command on a three-package

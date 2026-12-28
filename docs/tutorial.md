@@ -5,6 +5,10 @@ a small three-package workspace: watch a comment select zero tests, watch a
 breaking change select exactly the tests it can reach, check that prediction
 against a real test run, and catch an undeclared dependency.
 
+It does not cover `decoy check`, the command most people install decoy for.
+That has [its own guide](./check.md) and a one-minute
+[demo](../examples/check-demo).
+
 Everything below was run against the published `@msgd/decoy`; the output
 blocks are what it printed. Commands are for a POSIX shell (on Windows, use Git
 Bash or WSL). You need Node ≥ 22, npm, and git ≥ 2.28.

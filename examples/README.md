@@ -2,6 +2,8 @@
 
 | Example | What it shows |
 |---|---|
+| [`check-demo/`](./check-demo) | `decoy check` in a minute, on Vitest: a discount rule whose tests pass and miss its boundary. |
+| [`check-demo-jest/`](./check-demo-jest) | The same demo on Jest. |
 | [`monorepo/`](./monorepo) | A three-package npm workspace with real Vitest tests. The [tutorial](../docs/tutorial.md) runs every change-intelligence command against it. |
 | [`github-actions/pr-report.yml`](./github-actions/pr-report.yml) | Classify each pull request and keep one sticky comment with the verdict up to date. |
 | [`github-actions/workspace-check.yml`](./github-actions/workspace-check.yml) | Fail CI when a package imports a dependency it does not declare. |

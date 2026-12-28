@@ -54,16 +54,18 @@
     "prepare": "husky"
   },
   "keywords": [
+    "mutation-testing",
+    "mutation",
+    "test-quality",
+    "testing",
+    "vitest",
+    "jest",
+    "stryker",
     "cli",
-    "monorepo",
+    "typescript",
     "test-impact",
     "change-detection",
-    "typescript",
-    "build",
-    "orchestration",
-    "task-runner",
-    "caching",
-    "dag"
+    "monorepo"
   ],
   "author": "Misguided Labs",
   "license": "MIT",

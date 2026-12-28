@@ -1,7 +1,7 @@
 # Contributing to decoy
 
 This guide is for working **on** decoy. Using it in your own project is covered
-in [docs/](./docs/getting-started.md). Architecture and code-style rules are in
+in the [README](./README.md) and [docs/](./docs/check.md). Architecture and code-style rules are in
 full in [CLAUDE.md](./CLAUDE.md); this file is the practical version.
 
 ## Requirements
