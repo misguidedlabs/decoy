@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/new-dark-mode.png">
     <source media="(prefers-color-scheme: light)" srcset="./public/new-light-mode.png">
-    <img alt="decoy: know what changed. know what matters." src="./public/new-light-mode.png" width="560">
+    <img alt="decoy" src="./public/new-light-mode.png" width="560">
   </picture>
 </p>
 

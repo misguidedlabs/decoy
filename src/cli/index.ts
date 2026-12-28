@@ -30,7 +30,7 @@ const countFlag = (_value: string, previous: number) => previous + 1;
 const program = new Command()
 	.name("decoy")
 	.description(
-		"Change intelligence and task orchestration for TypeScript monorepos",
+		"Would your tests notice if the code you just changed were wrong? Start with `decoy check`.",
 	)
 	.version(_pkg.version)
 	.option(

@@ -9,6 +9,13 @@ Versions here are the `@msgd/decoy` package. Git tags are `decoy@x.y.z`.
 
 ## [Unreleased]
 
+### Changed
+
+- **`decoy --help` opens with `check`.** Its first line described change
+  intelligence and task orchestration.
+- **The npm keywords describe `check`**: mutation testing, Vitest, Jest and
+  Stryker, in place of the task-runner ones.
+
 ## [0.1.0] - 2026-12-23
 
 The first release. `0.x` is honest about where the project is: breaking
