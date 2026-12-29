@@ -18,10 +18,10 @@ zod.
   workspace, for a package with no `exports`, the name resolved to the real
   source and not to the copy being mutated. Every such mutation read as "No
   test reached", whatever the tests covered.
-- **A package whose `tsconfig.json` extends a file above it works.** The path
-  was adjusted for a copy two directories down, and decoy's is four, so on
-  Vite 7 and older every test file failed to load. A list of `extends` is
-  adjusted too, and TypeScript 7 no longer skips it.
+- **A package whose `tsconfig.json` extends or references a file above it
+  works.** The path was adjusted for a copy two directories down, and decoy's
+  is four, so on Vite 7 and older every test file failed to load. A list of
+  `extends` is adjusted too, and TypeScript 7 no longer skips it.
 - **A failing baseline names its tests however many there are.** Past about a
   hundred, the error named none. It lists the first ten and counts the rest,
   and a message of several lines no longer ends the list.
@@ -30,7 +30,10 @@ zod.
   test. It printed nothing to stdout.
 - **The tests run with the variables the `test` script sets**, such as
   `cross-env TZ=UTC jest`, also through a script it calls. The baseline failed
-  without them. `--json` shows them as `runner.env`.
+  without them. `--json` shows them as `runner.env`. Only values written out
+  in full are read: one the shell would expand is not, and neither is
+  `NODE_OPTIONS`. The failing-baseline hint now names the environment as a
+  cause.
 - **Vitest before 2 is refused with `CHECK_RUNNER`.** It ended in a stack
   trace.
 - **A test config that loads a file from outside the package is refused, with
@@ -42,6 +45,10 @@ zod.
   intelligence and task orchestration.
 - **The npm keywords describe `check`**: mutation testing, Vitest, Jest and
   Stryker, in place of the task-runner ones.
+- **Vitest 2 and 3 are listed as working**, tried on 2.0.3 and 3.1.1. CI runs
+  4.1 and 5.1.
+- **The README's install line names pnpm, Yarn and Bun.** `npm install` fails
+  in a repository another package manager runs.
 
 ## [0.1.0] - 2026-12-23
 
