@@ -106,8 +106,10 @@ afterEach(() => {
  * links to the runner and a sentinel, so a cleanup that followed a link out
  * of the sandbox would show.
  */
-function demoRepository(demo: Demo = VITEST): string {
-	const dir = createTempWorkspace("check");
+function demoRepository(
+	demo: Demo = VITEST,
+	dir: string = createTempWorkspace("check"),
+): string {
 	cpSync(path.join(REPO, "examples", demo.example), dir, { recursive: true });
 	for (const name of demo.packages) {
 		const link = path.join(dir, "node_modules", name);
@@ -125,6 +127,32 @@ function demoRepository(demo: Demo = VITEST): string {
 	git(dir, "commit", "-qm", "setup");
 	git(dir, "add", "src");
 	return dir;
+}
+
+/** The demo as `packages/lib` of a workspace, which links it by its name. */
+function demoPackage(demo: Demo): { root: string; dir: string; name: string } {
+	const root = createTempWorkspace("check");
+	const dir = path.join(root, "packages", "lib");
+	mkdirSync(dir, { recursive: true });
+	demoRepository(demo, dir);
+	const { name } = JSON.parse(
+		readFileSync(path.join(dir, "package.json"), "utf8"),
+	) as { name: string };
+	mkdirSync(path.join(root, "node_modules"));
+	symlinkSync(
+		dir,
+		path.join(root, "node_modules", name),
+		process.platform === "win32" ? "junction" : "dir",
+	);
+	return { root, dir, name };
+}
+
+/** Changes the package's committed `package.json`. */
+function commitManifest(dir: string, fields: Record<string, unknown>): void {
+	const file = path.join(dir, "package.json");
+	const manifest = JSON.parse(readFileSync(file, "utf8")) as object;
+	writeFileSync(file, JSON.stringify({ ...manifest, ...fields }, null, 2));
+	git(dir, "commit", "-qm", "manifest", "--", "package.json");
 }
 
 function check(dir: string, options: Partial<CheckOptions> = {}) {
@@ -281,6 +309,96 @@ describe.each([
 			expect((error as BaselineFailedError).failingTests).toEqual([
 				expect.objectContaining({ name: "src/broken.test.ts (did not load)" }),
 			]);
+		},
+		TIMEOUT,
+	);
+
+	// zod: `extends` in the copy named a file that is not there, and every
+	// test file failed to load. The test reads it, since not every version of
+	// a transform does.
+	it(
+		"runs a package whose tsconfig extends one above it",
+		async () => {
+			const { root, dir } = demoPackage(demo);
+			writeFileSync(path.join(root, "tsconfig.base.json"), "{}\n");
+			writeFileSync(
+				path.join(dir, "tsconfig.json"),
+				'{\n\t// shared\n\t"extends": "../../tsconfig.base.json"\n}\n',
+			);
+			writeFileSync(
+				path.join(dir, "src", "tsconfig.test.ts"),
+				[
+					'import { existsSync, readFileSync } from "node:fs";',
+					'import path from "node:path";',
+					`${demo.header}it("finds the shared tsconfig", () => {`,
+					'\tconst text = readFileSync("tsconfig.json", "utf8");',
+					'\tconst target = /"extends": "([^"]+)"/.exec(text)?.[1] ?? "none";',
+					// biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture's own template
+					"\tif (!existsSync(path.resolve(target))) throw new Error(`no ${target}`);",
+					"});",
+					"",
+				].join("\n"),
+			);
+			git(dir, "add", "tsconfig.json", "src");
+
+			const result = await check(dir);
+
+			expect(result.baseline?.files).toBe(2);
+			expect(result.counts.undetected).toBe(1);
+		},
+		TIMEOUT,
+	);
+
+	// With no `exports`, the name resolved through the workspace's link to the
+	// real, unmutated source, and code these tests cover read as unreached.
+	it(
+		"mutates the code a test imports by the package's own name",
+		async () => {
+			const { dir, name } = demoPackage(demo);
+			commitManifest(dir, { main: "./src/discount.ts" });
+			const file = path.join(dir, "src", "discount.test.ts");
+			writeFileSync(
+				file,
+				readFileSync(file, "utf8").replace(
+					/from "\.\/discount(\.js)?"/,
+					`from "${name}"`,
+				),
+			);
+			expect(readFileSync(file, "utf8")).toContain(`from "${name}"`);
+			git(dir, "add", "src");
+
+			const result = await check(dir);
+
+			expect(result.counts["no-coverage"]).toBe(0);
+			expect(result.counts.detected).toBe(3);
+			expect(result.counts.undetected).toBe(1);
+			expect(existsSync(path.join(dir, ".decoy"))).toBe(false);
+			expect(existsSync(file)).toBe(true);
+		},
+		TIMEOUT,
+	);
+
+	// cron-parser: its test script sets TZ, and without it 22 tests failed.
+	it(
+		"sets the variables the test script sets",
+		async () => {
+			const dir = demoRepository(demo);
+			commitManifest(dir, {
+				scripts: {
+					test: "npm run unit",
+					unit: `cross-env DEMO_RATE=on ${demo.runner}`,
+				},
+			});
+			writeFileSync(
+				path.join(dir, "src", "env.test.ts"),
+				`${demo.header}it("has it", () => {\n\tif (process.env.DEMO_RATE !== "on") throw new Error("unset");\n});\n`,
+			);
+			git(dir, "add", "src");
+
+			const result = await check(dir);
+
+			expect(result.baseline?.tests).toBe(3);
+			expect(result.runner.env).toEqual({ DEMO_RATE: "on" });
 		},
 		TIMEOUT,
 	);
@@ -525,6 +643,32 @@ describe.each([
 	);
 });
 
+describe("decoy check with Vitest only", () => {
+	// zod: a stack trace from the bundler, and no word on what to do.
+	it(
+		"refuses a config that loads a file from outside the package, naming it",
+		async () => {
+			const { root, dir } = demoPackage(VITEST);
+			writeFileSync(
+				path.join(root, "vitest.shared.ts"),
+				"export default {};\n",
+			);
+			writeFileSync(
+				path.join(dir, "vitest.config.ts"),
+				'import shared from "../../vitest.shared.js";\n\nexport default { test: { ...shared } };\n',
+			);
+
+			const error = await check(dir).catch((caught: unknown) => caught);
+
+			expect(error).toBeInstanceOf(CheckRunnerError);
+			expect((error as CheckRunnerError).message).toContain(
+				"loads ../../vitest.shared.js, which is outside this package",
+			);
+		},
+		TIMEOUT,
+	);
+});
+
 describe("decoy check with Jest only", () => {
 	/** Puts a `@jest-environment` comment at the top of the demo's test file. */
 	function withEnvironmentComment(dir: string, environment: string): void {
@@ -541,6 +685,33 @@ describe("decoy check with Jest only", () => {
 			"export const heavy = (kg: number): boolean => kg > 20;\n",
 		);
 	}
+
+	// zod: the baseline named none of its 197 failing files. Vitest stops at the
+	// first failing test, so many in one file show with Jest.
+	it(
+		"names every failing test, however many fail",
+		async () => {
+			const dir = demoRepository(JEST);
+			writeFileSync(
+				path.join(dir, "src", "broken.test.ts"),
+				`for (let i = 0; i < 150; i++) {\n\tit(\`fails \${i}\`, () => {\n\t\tthrow new Error("first line\\nsecond line");\n\t});\n}\n`,
+			);
+			git(dir, "add", "src/broken.test.ts");
+
+			const error = await check(dir).catch((caught: unknown) => caught);
+
+			expect(error).toBeInstanceOf(BaselineFailedError);
+			const { failingTests, details } = error as BaselineFailedError;
+			expect(failingTests).toHaveLength(150);
+			expect(failingTests[0]).toMatchObject({
+				name: "fails 0",
+				message: expect.stringContaining("first line second line"),
+			});
+			expect(details).toHaveLength(11);
+			expect(details?.at(-1)).toBe("… and 140 more");
+		},
+		TIMEOUT,
+	);
 
 	// Next.js route tests name their environment this way. Jest then loads
 	// that environment instead of the one Stryker set, and those files

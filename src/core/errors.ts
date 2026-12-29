@@ -149,6 +149,9 @@ function baselineMessage(failingTests: readonly FailingTest[]): string {
 		: `${parts.join(" and ")} before any mutation, so no result could be trusted`;
 }
 
+/** Failing tests named in the error; the JSON output has them all. */
+const LISTED_FAILURES = 10;
+
 /** How a runner's tests are run by hand, for hints. */
 const RUN_COMMAND: Readonly<Record<RunnerKind, string>> = {
 	vitest: "vitest run",
@@ -166,12 +169,16 @@ export class BaselineFailedError extends DecoyError {
 		runner: RunnerKind,
 	) {
 		super("BASELINE_FAILED", baselineMessage(failingTests));
-		this.details = failingTests
-			.slice(0, 10)
-			.map((test) =>
-				test.message === "" ? test.name : `${test.name}: ${test.message}`,
-			);
-		this.hint = `Make the tests pass first. If \`${RUN_COMMAND[runner]}\` already passes outside decoy, the copy decoy runs them in is the cause: a path outside this directory (such as a tsconfig \`extends\`), git used by a test, or an absolute path.`;
+		const more = failingTests.length - LISTED_FAILURES;
+		this.details = [
+			...failingTests
+				.slice(0, LISTED_FAILURES)
+				.map((test) =>
+					test.message === "" ? test.name : `${test.name}: ${test.message}`,
+				),
+			...(more > 0 ? [`… and ${more} more`] : []),
+		];
+		this.hint = `Make the tests pass first. If \`${RUN_COMMAND[runner]}\` already passes outside decoy, the cause is how decoy runs them: in a copy of this directory, where a path outside it, git used by a test or an absolute path can fail, and with only the environment variables your shell and the \`test\` script set.`;
 	}
 }
 

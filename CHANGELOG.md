@@ -9,6 +9,33 @@ Versions here are the `@msgd/decoy` package. Git tags are `decoy@x.y.z`.
 
 ## [Unreleased]
 
+Found by running `decoy check` on merged pull requests of cron-parser, ufo and
+zod.
+
+### Fixed
+
+- **`check` mutates code a test imports by the package's own name.** In a
+  workspace, for a package with no `exports`, the name resolved to the real
+  source and not to the copy being mutated. Every such mutation read as "No
+  test reached", whatever the tests covered.
+- **A package whose `tsconfig.json` extends a file above it works.** The path
+  was adjusted for a copy two directories down, and decoy's is four, so on
+  Vite 7 and older every test file failed to load. A list of `extends` is
+  adjusted too, and TypeScript 7 no longer skips it.
+- **A failing baseline names its tests however many there are.** Past about a
+  hundred, the error named none. It lists the first ten and counts the rest,
+  and a message of several lines no longer ends the list.
+- **`check --json` prints JSON when the check could not finish**: `status`
+  is `"failed"`, with the error's code, message and hint, and every failing
+  test. It printed nothing to stdout.
+- **The tests run with the variables the `test` script sets**, such as
+  `cross-env TZ=UTC jest`, also through a script it calls. The baseline failed
+  without them. `--json` shows them as `runner.env`.
+- **Vitest before 2 is refused with `CHECK_RUNNER`.** It ended in a stack
+  trace.
+- **A test config that loads a file from outside the package is refused, with
+  the file's name.** It ended in the bundler's stack trace.
+
 ### Changed
 
 - **`decoy --help` opens with `check`.** Its first line described change

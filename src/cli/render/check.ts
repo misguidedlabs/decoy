@@ -2,6 +2,8 @@ import type { CheckResult, MutantOutcome } from "../../core/check/result.js";
 import { allDetected } from "../../core/check/result.js";
 import { RUNNER_NAMES } from "../../core/check/runner.js";
 import type { ExclusionReason } from "../../core/check/targets.js";
+import type { DecoyError } from "../../core/errors.js";
+import { BaselineFailedError } from "../../core/errors.js";
 import { getColors } from "../visuals/color.js";
 import type { Printer } from "../visuals/printer.js";
 import { getPrinter } from "../visuals/printer.js";
@@ -289,5 +291,31 @@ export function renderCheckJson(
 	lines(
 		printer,
 		JSON.stringify({ ...result, allDetected: allDetected(result) }, null, 2),
+	);
+}
+
+/** What --json prints for a check that ended in an error: no result, and why. */
+export function renderCheckErrorJson(
+	error: DecoyError,
+	printer: Printer = getPrinter(),
+): void {
+	lines(
+		printer,
+		JSON.stringify(
+			{
+				status: "failed",
+				error: {
+					code: error.code,
+					message: error.message,
+					...(error.hint !== undefined && { hint: error.hint }),
+					// The whole list, where the terminal shows the first few.
+					...(error instanceof BaselineFailedError
+						? { failingTests: error.failingTests }
+						: error.details !== undefined && { details: error.details }),
+				},
+			},
+			null,
+			2,
+		),
 	);
 }

@@ -43,7 +43,7 @@ import { parseZeroContextDiff } from "./hunks.js";
 import type { CheckResult, StopReason } from "./result.js";
 import { assembleCheckResult } from "./result.js";
 import type { CheckRunner, RunnerVerdict } from "./runner.js";
-import { detectRunner, withConfigInside } from "./runner.js";
+import { detectRunner, unsupportedVitest, withConfigInside } from "./runner.js";
 import type { Selection } from "./selection.js";
 import { selectMutants } from "./selection.js";
 import type { SymbolLookup } from "./symbols.js";
@@ -88,6 +88,8 @@ export interface CheckDeps {
 	) => Promise<boolean>;
 	isWorkspaceRoot: () => Promise<boolean>;
 	detectRunner: () => Promise<RunnerVerdict>;
+	/** The version of Vitest the package has installed; null when not found. */
+	vitestVersion?: () => Promise<string | null>;
 	symbols?: (
 		file: string,
 		content: string,
@@ -132,6 +134,27 @@ async function isWorkspaceRoot(cwd: string): Promise<boolean> {
 	return declaresWorkspaces(pnpmWorkspace, manifest);
 }
 
+/** From the nearest `node_modules` that has it, as Node would resolve it. */
+async function installedVersion(
+	cwd: string,
+	name: string,
+): Promise<string | null> {
+	for (let directory = cwd; ; directory = path.dirname(directory)) {
+		const manifest = await readText(
+			path.join(directory, "node_modules", name, "package.json"),
+		);
+		if (manifest !== null) {
+			try {
+				const { version } = JSON.parse(manifest) as { version?: unknown };
+				return typeof version === "string" ? version : null;
+			} catch {
+				return null;
+			}
+		}
+		if (path.dirname(directory) === directory) return null;
+	}
+}
+
 /**
  * The differ, then the tree comparer: the differ reads tokens and calls a
  * dropped pair of redundant parentheses a change; the comparer reads the
@@ -171,6 +194,7 @@ export function checkDeps(cwd: string, backend: MutationBackend): CheckDeps {
 				await readText(path.join(cwd, "package.json")),
 				await readdir(cwd).catch(() => []),
 			),
+		vitestVersion: () => installedVersion(cwd, "vitest"),
 		symbols: createSymbolReader(),
 	};
 }
@@ -209,8 +233,8 @@ function nextOrStop<T>(
 }
 
 /**
- * The runner given, else the one found. The `test` script's Node flags come
- * along either way: they are how the package runs its tests.
+ * The runner given, else the one found. The `test` script's Node flags and
+ * variables come along either way: they are how the package runs its tests.
  */
 function chooseRunner(
 	cwd: string,
@@ -221,12 +245,14 @@ function chooseRunner(
 		requested?.kind ?? (verdict.kind === "none" ? undefined : verdict.kind);
 	if (kind === undefined) throw new CheckRunnerError();
 	const nodeArgs = kind === "jest" ? verdict.nodeArgs : [];
+	const env = verdict.env?.[kind];
 	return withConfigInside(cwd, {
 		kind,
 		...(requested?.configFile !== undefined && {
 			configFile: requested.configFile,
 		}),
 		...(nodeArgs.length > 0 && { nodeArgs }),
+		...(env !== undefined && { env }),
 	});
 }
 
@@ -240,6 +266,11 @@ export async function runCheck(
 	await deps.assertBase(base.ref);
 	if (await deps.isWorkspaceRoot()) throw new CheckWorkspaceRootError();
 	const runner = chooseRunner(cwd, options.runner, await deps.detectRunner());
+	if (runner.kind === "vitest") {
+		const version = (await deps.vitestVersion?.()) ?? null;
+		const reason = version === null ? undefined : unsupportedVitest(version);
+		if (reason !== undefined) throw new CheckRunnerError(reason);
+	}
 
 	const [changed, untracked] = await Promise.all([
 		deps.listChangedFiles(base.ref),

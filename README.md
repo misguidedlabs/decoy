@@ -40,10 +40,10 @@ it was.
 decoy needs Node 22 or newer, a git repository, and Vitest (4.1 and 5.1 are tested) or Jest (30 is tested; 29.3 or newer).
 
 ```bash
-npm install -D @msgd/decoy
+npm install -D @msgd/decoy    # or: pnpm add -D, yarn add -D, bun add -d
 ```
 
-Install it in the package whose code you change, beside its test runner; the
+Use the package manager the repository uses. Install it in the package whose code you change, beside its test runner; the
 Vitest or Jest it runs your tests with is yours.
 
 The package is `@msgd/decoy`; the binary it installs is `decoy`.

@@ -43,4 +43,7 @@ changes
 # TEMPORARY FILES
 web/ 
 CLI_VISUALS.md
-base/ 
+base/
+
+# Notes from live runs, kept local
+book/

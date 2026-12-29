@@ -19,7 +19,6 @@ function request(overrides: Partial<HostRequest> = {}): HostRequest {
 const context = {
 	cwd: path.resolve("/repo"),
 	runnerPlugin: "/decoy/vitest-runner",
-	rewriteTsconfig: true,
 };
 
 describe("the options Stryker runs with", () => {
@@ -68,14 +67,6 @@ describe("the options Stryker runs with", () => {
 		});
 		expect(options.incremental).toBe(false);
 		expect(options.thresholds?.break).toBeNull();
-	});
-
-	it("skips the tsconfig rewrite where TypeScript has no JavaScript API", () => {
-		expect(strykerOptions(request(), context).tsconfigFile).toBeUndefined();
-		expect(
-			strykerOptions(request(), { ...context, rewriteTsconfig: false })
-				.tsconfigFile,
-		).toBe(".decoy/check-tmp/run.no-tsconfig.json");
 	});
 });
 

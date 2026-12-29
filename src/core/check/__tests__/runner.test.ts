@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CliUsageError } from "../../errors.js";
-import { detectRunner, requestedRunner } from "../runner.js";
+import {
+	detectRunner,
+	requestedRunner,
+	scriptEnvironment,
+	unsupportedVitest,
+} from "../runner.js";
 
 const manifest = (fields: Record<string, unknown>): string =>
 	JSON.stringify({ name: "app", ...fields });
@@ -102,5 +107,77 @@ describe("requestedRunner", () => {
 		[{ runner: "vitest", jestConfig: "a.js" }],
 	])("refuses flags that disagree: %o", (flags) => {
 		expect(() => requestedRunner(flags)).toThrow(CliUsageError);
+	});
+});
+
+describe("scriptEnvironment", () => {
+	it.each([
+		["TZ=UTC jest", { TZ: "UTC" }],
+		["cross-env TZ=UTC LANG=C jest --coverage", { TZ: "UTC", LANG: "C" }],
+		['cross-env NAME="two words" jest', { NAME: "two words" }],
+		["TZ=UTC node node_modules/jest/bin/jest.js", { TZ: "UTC" }],
+		["eslint . && TZ=UTC npx jest", { TZ: "UTC" }],
+	])("reads %s", (test, expected) => {
+		expect(scriptEnvironment({ test }, "jest")).toEqual(expected);
+	});
+
+	// cron-parser: `test` calls the script that sets TZ and runs Jest.
+	it("follows the scripts the test script calls", () => {
+		expect(
+			scriptEnvironment(
+				{
+					test: "cross-env CI=1 npm run lint && npm run test:coverage",
+					lint: "eslint .",
+					"test:coverage": "cross-env TZ=UTC jest --coverage",
+				},
+				"jest",
+			),
+		).toEqual({ TZ: "UTC" });
+		expect(
+			scriptEnvironment(
+				{ test: "LANG=C pnpm unit", unit: "TZ=UTC vitest run" },
+				"vitest",
+			),
+		).toEqual({ LANG: "C", TZ: "UTC" });
+	});
+
+	it("takes nothing from a command that does not run the tests", () => {
+		expect(
+			scriptEnvironment(
+				{ test: "NODE_ENV=production vite build && vitest run" },
+				"vitest",
+			),
+		).toBeUndefined();
+	});
+
+	it("leaves out what a shell would expand, and NODE_OPTIONS", () => {
+		expect(
+			scriptEnvironment(
+				{ test: "ROOT=$PWD NODE_OPTIONS=--inspect TZ=UTC jest" },
+				"jest",
+			),
+		).toEqual({ TZ: "UTC" });
+	});
+
+	it("ends on scripts that call each other", () => {
+		expect(
+			scriptEnvironment({ test: "npm run a", a: "npm run test" }, "jest"),
+		).toBeUndefined();
+	});
+});
+
+describe("unsupportedVitest", () => {
+	it.each(["0.34.6", "1.5.0"])("refuses %s, naming it", (version) => {
+		expect(unsupportedVitest(version)).toContain(`Vitest ${version}`);
+	});
+
+	it.each([
+		"2.0.3",
+		"4.1.11",
+		"5.1.2",
+		"10.0.0",
+		"unknown",
+	])("takes %s", (version) => {
+		expect(unsupportedVitest(version)).toBeUndefined();
 	});
 });

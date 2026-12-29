@@ -24,8 +24,6 @@ export interface OptionsContext {
 	cwd: string;
 	/** Where this runner's package (`RUNNER_PACKAGES`) resolved. */
 	runnerPlugin: string;
-	/** False where Stryker cannot rewrite the tsconfig (TypeScript 7). */
-	rewriteTsconfig: boolean;
 }
 
 /**
@@ -90,11 +88,6 @@ export function strykerOptions(
 	context: OptionsContext,
 ): PartialStrykerOptions {
 	return {
-		// Pointed at a file that does not exist, Stryker's tsconfig
-		// preprocessor skips, which beats failing every run on TypeScript 7.
-		...(!context.rewriteTsconfig && {
-			tsconfigFile: `${request.tempDirName}.no-tsconfig.json`,
-		}),
 		configFile: request.configFile,
 		...runnerOptions(request, context),
 		mutate: request.mutate,

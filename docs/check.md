@@ -12,9 +12,9 @@ and what it cannot tell you.
 | | Supported and tested | Not supported |
 |---|---|---|
 | Node | 22, 24 | 20 and older |
-| Test runner | Vitest 4.1 and 5.1 (both tested in CI), one config, threads pool (the default) | Vitest browser mode |
+| Test runner | Vitest 4.1 and 5.1 (both tested in CI), 2 and 3 (tried on 2.0.3 and 3.1.1), one config, threads pool (the default) | Vitest before 2; Vitest browser mode |
 | | Jest 30 (tested in CI) and 29.3 or newer (tried on 29.7), one config, the project's own transform (tried with babel-jest, ts-jest and `next/jest`) | A Jest config with `projects`; Jest before 29.3 |
-| TypeScript | 5, 6 and 7 (on 7, a tsconfig `extends` outside the package is not adjusted for the copy) | |
+| TypeScript | 5, 6 and 7 | |
 | Code | TypeScript source (`.ts`, `.tsx`, `.mts`, `.cts`) | JavaScript, declaration files |
 | Layout | Run from the package directory | A workspace root (it stops and says so) |
 | OS | Linux, macOS, Windows | |
@@ -132,6 +132,13 @@ While it runs, `.decoy/check-tmp/` exists and ignores itself in git. Vitest's
 cache in `node_modules/.vite` is written to through the link, as an ordinary
 test run would; Jest's cache is kept in the copy and removed with it.
 
+### Environment variables
+
+The tests run with your shell's variables and the ones the `test` script sets
+for the runner: `cross-env TZ=UTC jest`, or a script it calls that does. Only
+values written out in full are read. One the shell would expand (`$HOME`) is
+not, and neither is `NODE_OPTIONS`; set those in your shell.
+
 ### With Jest
 
 decoy runs Jest with your config, and changes this much of it:
@@ -206,9 +213,13 @@ are in the log. Add `--fail-on-survivors` to fail the job on them, and
   as a pattern and braces cannot be escaped there; the report lists the file
   and says why. `[id]`, `[...slug]` and `(group)` work.
 - **Paths outside the package are not in the copy.** A `tsconfig` that
-  `extends` a file above the package, or a test that reads one, can fail in the
-  copy while passing in place: that is reported as a failing baseline, with a
-  hint saying so.
+  `extends` or references one above the package is adjusted and works. A test
+  that reads such a file can fail in the copy while passing in place: that is
+  reported as a failing baseline, with a hint saying so.
+- **The test config must stand alone.** One that imports a file from outside
+  the package, such as a workspace's shared config, is refused with
+  `CHECK_RUNNER`. Pass a config that does not with `--vitest-config` or
+  `--jest-config`.
 
 ## Errors
 
@@ -217,8 +228,22 @@ are in the log. Add `--fail-on-survivors` to fail the job on them, and
 | `NO_CHANGE_BASE` | Nothing says what the change is. Pass `--base` |
 | `BASELINE_FAILED` | Tests fail with no mutation; the failing tests are listed |
 | `CHECK_WORKSPACE_ROOT` | Run from a workspace root; run it in the package |
-| `CHECK_RUNNER` | No Vitest or Jest here, or a Jest setup `check` does not run (`projects`, tests outside the package); it says which |
+| `CHECK_RUNNER` | No Vitest or Jest here, or a setup `check` does not run (Vitest before 2, a config that loads a file from outside the package, Jest `projects` or tests outside the package); it says which |
 | `CHECK_BACKEND` | Stryker or the test runner could not run; its last output is shown |
 | `GIT_REF_ERROR` | The base is not a commit in this clone (in CI: `fetch-depth: 0`) |
 
-All exit 1.
+All exit 1. With `--json`, stdout then holds the reason in place of a result;
+`failingTests` comes with `BASELINE_FAILED` and lists every test the runner
+reported (Vitest stops at the first failing test):
+
+```json
+{
+  "status": "failed",
+  "error": {
+    "code": "BASELINE_FAILED",
+    "message": "1 test fails before any mutation, so no result could be trusted",
+    "hint": "Make the tests pass first. …",
+    "failingTests": [{ "name": "rejects 50", "message": "expected false to be true" }]
+  }
+}
+```

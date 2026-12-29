@@ -5,21 +5,21 @@
  * starts) when the limit, the budget or Ctrl-C says to.
  */
 
-import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { Stryker } from "@stryker-mutator/core";
+import { outsideImport, outsideImportReason } from "./outside-config.js";
 import type { HostMessage, HostRequest } from "./protocol.js";
 import { UNSUPPORTED } from "./protocol.js";
 import { RUNNER_PACKAGES, strykerOptions } from "./stryker-options.js";
 import {
+	copyDepth,
+	rewriteFromDepth,
+	strykerTsconfigPreprocessor,
+} from "./stryker-tsconfig.js";
+import {
 	strykerObjectUtils,
 	tolerateFailedKills,
 } from "./stryker-worker-kill.js";
-import {
-	canRewriteTsconfig,
-	loadTypescriptAsStryker,
-	tsconfigLeavesPackage,
-} from "./tsconfig.js";
 
 function send(message: HostMessage): void {
 	process.send?.(message);
@@ -40,21 +40,31 @@ process.once("message", (request: HostRequest) => {
 	void run(request);
 });
 
+function failureMessage(message: string): HostMessage {
+	const unsupported = message.indexOf(UNSUPPORTED);
+	if (unsupported !== -1) {
+		return {
+			kind: "unsupported",
+			reason:
+				message.slice(unsupported + UNSUPPORTED.length).split("\n")[0] ?? "",
+		};
+	}
+	if (/failed tests in the initial test run/i.test(message)) {
+		return { kind: "baseline-failed" };
+	}
+	const outside = outsideImport(message, process.cwd());
+	return outside === undefined
+		? { kind: "error", message }
+		: { kind: "unsupported", reason: outsideImportReason(outside) };
+}
+
 async function run(request: HostRequest): Promise<void> {
 	const runnerPlugin = createRequire(import.meta.url).resolve(
 		RUNNER_PACKAGES[request.runner.kind],
 	);
-	const rewriteTsconfig = await canRewriteTsconfig(loadTypescriptAsStryker);
-	if (
-		!rewriteTsconfig &&
-		(await tsconfigLeavesPackage(process.cwd(), (file) =>
-			readFile(file, "utf8").catch(() => null),
-		).catch(() => false))
-	) {
-		send({
-			kind: "note",
-			text: "the tsconfig here points outside this package (a relative `extends` or `references`). This TypeScript has no JavaScript API (TypeScript 7 does not), so that path was not adjusted for the copy the tests ran in.",
-		});
+	const preprocessor = await strykerTsconfigPreprocessor();
+	if (preprocessor !== undefined) {
+		rewriteFromDepth(preprocessor, copyDepth(request.tempDirName));
 	}
 	const objectUtils = await strykerObjectUtils();
 	if (objectUtils !== undefined) tolerateFailedKills(objectUtils);
@@ -63,25 +73,12 @@ async function run(request: HostRequest): Promise<void> {
 			strykerOptions(request, {
 				cwd: process.cwd(),
 				runnerPlugin,
-				rewriteTsconfig,
 			}),
 		).runMutationTest();
 		send({ kind: "finished" });
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		const unsupported = message.indexOf(UNSUPPORTED);
-		send(
-			unsupported !== -1
-				? {
-						kind: "unsupported",
-						reason:
-							message.slice(unsupported + UNSUPPORTED.length).split("\n")[0] ??
-							"",
-					}
-				: /failed tests in the initial test run/i.test(message)
-					? { kind: "baseline-failed" }
-					: { kind: "error", message },
-		);
+		send(failureMessage(message));
 	}
 	// Stays alive until `decoy check` ends this process tree. Exiting here
 	// would cut the tree: on Windows a child outlives its parent, and a test

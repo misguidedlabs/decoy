@@ -49,7 +49,9 @@ import {
 	strykerPlugins as jestPlugins,
 	mixinJestEnvironment,
 } from "@stryker-mutator/jest-runner";
+import { withOneLineFailures } from "./baseline.js";
 import { LOAD_FAILURE_SUFFIX, UNSUPPORTED } from "./protocol.js";
+import { linkOwnName } from "./self-link.js";
 
 /** A Jest config as Stryker's runner holds it: the file's, merged with Stryker's. */
 export type JestConfig = Record<string, unknown>;
@@ -537,6 +539,7 @@ function createJestRunner(injector: Injector<PluginContext>): TestRunner {
 	return {
 		capabilities: () => runner.capabilities(),
 		init: async () => {
+			linkOwnName(process.cwd());
 			await runner.init?.();
 			const reason = await prepareJest(runner, process.cwd());
 			if (reason !== undefined) throw new Error(`${UNSUPPORTED}${reason}`);
@@ -550,7 +553,7 @@ function createJestRunner(injector: Injector<PluginContext>): TestRunner {
 				files = testFiles(result.tests);
 				shareTestFiles(files, runner.jestConfig);
 			}
-			return result;
+			return withOneLineFailures(result);
 		},
 		mutantRun: async (options) => {
 			files ??= sharedTestFiles(runner.jestConfig);

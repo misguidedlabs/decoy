@@ -26,7 +26,9 @@ import type {
 } from "@stryker-mutator/api/test-runner";
 import { DryRunStatus, TestStatus } from "@stryker-mutator/api/test-runner";
 import { strykerPlugins as vitestPlugins } from "@stryker-mutator/vitest-runner";
+import { withOneLineFailures } from "./baseline.js";
 import { LOAD_FAILURE_SUFFIX } from "./protocol.js";
+import { linkOwnName } from "./self-link.js";
 
 /** The parts of a Vitest task this reads: a file, a suite or a test. */
 interface VitestTask {
@@ -161,9 +163,14 @@ function createVitestRunner(injector: Injector<PluginContext>): TestRunner {
 	const runner = injector.injectFunction(vitest.factory) as TestRunner;
 	return {
 		capabilities: () => runner.capabilities(),
-		init: async () => runner.init?.(),
+		init: async () => {
+			linkOwnName(process.cwd());
+			await runner.init?.();
+		},
 		dryRun: async (options) =>
-			withLoadFailures(await runner.dryRun(options), runner),
+			withOneLineFailures(
+				withLoadFailures(await runner.dryRun(options), runner),
+			),
 		mutantRun: (options) => runner.mutantRun(options),
 		dispose: async () => runner.dispose?.(),
 	};
