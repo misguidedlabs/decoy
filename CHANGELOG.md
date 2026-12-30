@@ -29,15 +29,17 @@ zod.
   is `"failed"`, with the error's code, message and hint, and every failing
   test. It printed nothing to stdout.
 - **The tests run with the variables the `test` script sets**, such as
-  `cross-env TZ=UTC jest`, also through a script it calls. The baseline failed
-  without them. `--json` shows them as `runner.env`. Only values written out
-  in full are read: one the shell would expand is not, and neither is
-  `NODE_OPTIONS`. The failing-baseline hint now names the environment as a
-  cause.
+  `cross-env TZ=UTC jest` or `export TZ=UTC && jest`, also through a script it
+  calls with the package manager. The baseline failed without them. `--json`
+  shows them as `runner.env`. Only values written out in full are read: one
+  the shell would expand is not, and neither is `NODE_OPTIONS`. A script
+  started another way, such as `run-s unit`, is not followed. The
+  failing-baseline hint now names the environment as a cause.
 - **Vitest before 2 is refused with `CHECK_RUNNER`.** It ended in a stack
   trace.
 - **A test config that loads a file from outside the package is refused, with
-  the file's name.** It ended in the bundler's stack trace.
+  the file's name**, wherever in the package the config is. It ended in the
+  bundler's stack trace.
 
 ### Changed
 

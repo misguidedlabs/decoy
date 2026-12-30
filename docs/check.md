@@ -135,9 +135,11 @@ test run would; Jest's cache is kept in the copy and removed with it.
 ### Environment variables
 
 The tests run with your shell's variables and the ones the `test` script sets
-for the runner: `cross-env TZ=UTC jest`, or a script it calls that does. Only
-values written out in full are read. One the shell would expand (`$HOME`) is
-not, and neither is `NODE_OPTIONS`; set those in your shell.
+for the runner: `cross-env TZ=UTC jest`, `export TZ=UTC && jest`, or a script
+it calls with the package manager (`npm run unit`) that does. Only values
+written out in full are read. One the shell would expand (`$HOME`) is not, and
+neither is `NODE_OPTIONS`. A script started another way, such as `run-s unit`,
+is not followed. Set those in your shell.
 
 ### With Jest
 

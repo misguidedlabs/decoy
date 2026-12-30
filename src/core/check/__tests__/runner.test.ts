@@ -150,6 +150,60 @@ describe("scriptEnvironment", () => {
 		).toBeUndefined();
 	});
 
+	// A path that ends in the runner's name is not the runner: the search
+	// stopped at the cleanup, before the command that sets the variable.
+	it.each([
+		"rimraf coverage/vitest && cross-env PROBE=yes vitest run",
+		"rm -rf node_modules/.cache/vitest; PROBE=yes vitest run",
+		"mkdir -p reports/vitest && PROBE=yes c8 vitest run",
+	])("passes a command that only names a path like the runner: %s", (test) => {
+		expect(scriptEnvironment({ test }, "vitest")).toEqual({ PROBE: "yes" });
+	});
+
+	it.each([
+		"TZ=UTC ./node_modules/.bin/jest",
+		"TZ=UTC node --experimental-vm-modules node_modules/jest/bin/jest.js",
+		"TZ=UTC nyc node_modules/.bin/jest",
+	])("reads a path to the runner's own file: %s", (test) => {
+		expect(scriptEnvironment({ test }, "jest")).toEqual({ TZ: "UTC" });
+	});
+
+	it.each([
+		["export PROBE=yes && vitest run", { PROBE: "yes" }],
+		["export A=1 B='two words'; vitest run", { A: "1", B: "two words" }],
+		["export A=1 && A=2 vitest run", { A: "2" }],
+		["export A=1 && cross-env B=2 vitest run", { A: "1", B: "2" }],
+	])("keeps what an earlier command exports: %s", (test, expected) => {
+		expect(scriptEnvironment({ test }, "vitest")).toEqual(expected);
+	});
+
+	it("hands what a script exports to the script it calls, and not back", () => {
+		expect(
+			scriptEnvironment(
+				{ test: "export A=1 && npm run unit", unit: "B=2 vitest run" },
+				"vitest",
+			),
+		).toEqual({ A: "1", B: "2" });
+		expect(
+			scriptEnvironment(
+				{
+					test: "npm run setup && vitest run",
+					setup: "export A=1 && true",
+				},
+				"vitest",
+			),
+		).toBeUndefined();
+	});
+
+	it("does not keep a variable set without export for a later command", () => {
+		expect(
+			scriptEnvironment({ test: "A=1 && vitest run" }, "vitest"),
+		).toBeUndefined();
+		expect(
+			scriptEnvironment({ test: "A=1 true && vitest run" }, "vitest"),
+		).toBeUndefined();
+	});
+
 	it("leaves out what a shell would expand, and NODE_OPTIONS", () => {
 		expect(
 			scriptEnvironment(

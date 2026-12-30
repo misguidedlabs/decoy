@@ -667,9 +667,66 @@ describe("decoy check with Vitest only", () => {
 		},
 		TIMEOUT,
 	);
+
+	// The same from a folder of its own: the path climbs one further, and read
+	// from the package it named nothing, so the stack trace came back.
+	it(
+		"refuses a config in a subfolder that loads a file from outside the package",
+		async () => {
+			const { root, dir } = demoPackage(VITEST);
+			writeFileSync(
+				path.join(root, "vitest.shared.ts"),
+				"export default {};\n",
+			);
+			mkdirSync(path.join(dir, "config"));
+			writeFileSync(
+				path.join(dir, "config", "vitest.config.ts"),
+				'import shared from "../../../vitest.shared.js";\n\nexport default { test: { ...shared } };\n',
+			);
+
+			const error = await check(dir, {
+				runner: { kind: "vitest", configFile: "config/vitest.config.ts" },
+			}).catch((caught: unknown) => caught);
+
+			expect(error).toBeInstanceOf(CheckRunnerError);
+			expect((error as CheckRunnerError).message).toContain(
+				"loads ../../../vitest.shared.js, which is outside this package",
+			);
+		},
+		TIMEOUT,
+	);
 });
 
 describe("decoy check with Jest only", () => {
+	it.each([
+		["jest.config.js", "../../jest.shared.js"],
+		["config/jest.config.js", "../../../jest.shared.js"],
+	])(
+		"refuses a config at %s that requires a file from outside the package, naming it",
+		async (configFile, specifier) => {
+			const { root, dir } = demoPackage(JEST);
+			writeFileSync(
+				path.join(root, "jest.shared.js"),
+				"module.exports = {};\n",
+			);
+			mkdirSync(path.dirname(path.join(dir, configFile)), { recursive: true });
+			writeFileSync(
+				path.join(dir, configFile),
+				`module.exports = { ...require("${specifier}") };\n`,
+			);
+
+			const error = await check(dir, {
+				runner: { kind: "jest", configFile },
+			}).catch((caught: unknown) => caught);
+
+			expect(error).toBeInstanceOf(CheckRunnerError);
+			expect((error as CheckRunnerError).message).toContain(
+				`loads ${specifier}, which is outside this package`,
+			);
+		},
+		TIMEOUT,
+	);
+
 	/** Puts a `@jest-environment` comment at the top of the demo's test file. */
 	function withEnvironmentComment(dir: string, environment: string): void {
 		const file = path.join(dir, "src", "discount.test.ts");

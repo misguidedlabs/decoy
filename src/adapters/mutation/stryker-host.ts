@@ -40,7 +40,7 @@ process.once("message", (request: HostRequest) => {
 	void run(request);
 });
 
-function failureMessage(message: string): HostMessage {
+function failureMessage(message: string, configFile?: string): HostMessage {
 	const unsupported = message.indexOf(UNSUPPORTED);
 	if (unsupported !== -1) {
 		return {
@@ -52,7 +52,7 @@ function failureMessage(message: string): HostMessage {
 	if (/failed tests in the initial test run/i.test(message)) {
 		return { kind: "baseline-failed" };
 	}
-	const outside = outsideImport(message, process.cwd());
+	const outside = outsideImport(message, process.cwd(), configFile);
 	return outside === undefined
 		? { kind: "error", message }
 		: { kind: "unsupported", reason: outsideImportReason(outside) };
@@ -78,7 +78,7 @@ async function run(request: HostRequest): Promise<void> {
 		send({ kind: "finished" });
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		send(failureMessage(message));
+		send(failureMessage(message, request.runner.configFile));
 	}
 	// Stays alive until `decoy check` ends this process tree. Exiting here
 	// would cut the tree: on Windows a child outlives its parent, and a test

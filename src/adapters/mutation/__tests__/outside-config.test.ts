@@ -27,6 +27,55 @@ describe("outsideImport", () => {
 		expect(outsideImport(message, cwd)).toBe("../../vitest.shared.js");
 	});
 
+	// A config in a folder of its own: the path is read from where the config
+	// is, and from the package it named nothing, so the stack trace came back.
+	it.each([
+		'config/vitest.config.ts:2:15: ERROR: Could not resolve "../../../vitest.shared"',
+		"[UNRESOLVED_IMPORT] Could not resolve '../../../vitest.shared' in config/vitest.config.ts\n   ╭─[ config/vitest.config.ts:2:15 ]",
+		'Failed to resolve import "../../../vitest.shared" from "config/vitest.config.ts". Does the file exist?',
+	])("reads the path from the file that imports it: %s", (message) => {
+		mkdirSync(path.join(cwd, "config"));
+		expect(outsideImport(message, cwd)).toBe("../../../vitest.shared");
+	});
+
+	it("reads the path from the file Node says required it, named inside the copy", () => {
+		const importer = path.join(
+			cwd,
+			".decoy",
+			"check-tmp",
+			"run-1",
+			"sandbox-abc123",
+			"config",
+			"jest.config.js",
+		);
+		expect(
+			outsideImport(
+				`Cannot find module '../../../vitest.shared'\nRequire stack:\n- ${importer}\n- /somewhere/else.js`,
+				cwd,
+			),
+		).toBe("../../../vitest.shared");
+	});
+
+	it("reads the path from the config given, where the error names no file", () => {
+		expect(
+			outsideImport(
+				'Could not resolve "../../../vitest.shared"',
+				cwd,
+				"config/vitest.config.ts",
+			),
+		).toBe("../../../vitest.shared");
+	});
+
+	it("says nothing of a path that stays in the package from where the config is", () => {
+		writeFileSync(path.join(root, "packages", "helper.ts"), "");
+		expect(
+			outsideImport(
+				"Could not resolve '../helper' in config/vitest.config.ts",
+				cwd,
+			),
+		).toBeUndefined();
+	});
+
 	it("leaves a file that is missing in place too to the engine's own error", () => {
 		expect(
 			outsideImport('Could not resolve "../../vitest.gone.js"', cwd),

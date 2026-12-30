@@ -94,13 +94,27 @@ const SETS_VARIABLES = new Set(["cross-env", "cross-env-shell", "env"]);
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 
 /**
+ * Sets `NAME=value` in `env` and says whether the word was one. A value a
+ * shell would have to expand is not set, and neither is NODE_OPTIONS, which
+ * would reach the engine's own process too.
+ */
+function assign(env: Record<string, string>, word: string): boolean {
+	const [, key, value] = ASSIGNMENT.exec(word) ?? [];
+	if (key === undefined || value === undefined) return false;
+	if (key !== "NODE_OPTIONS" && !/[$`]/.test(value)) {
+		// The parser keeps the quotes of a value quoted after its `=`.
+		env[key] = value.replace(/^(["'])(.*)\1$/s, "$2");
+	}
+	return true;
+}
+
+/**
  * The variables the `test` script runs `tool` with, followed through the
- * scripts it calls: `cross-env TZ=UTC jest`, or `npm run lint && npm run
- * unit` where `unit` is that. Without them the baseline fails on a package
- * whose own tests pass (found on cron-parser).
+ * scripts it calls: `cross-env TZ=UTC jest`, `export TZ=UTC && jest`, or `npm
+ * run lint && npm run unit` where `unit` is one of those. Without them the
+ * baseline fails on a package whose own tests pass (found on cron-parser).
  *
- * Only what is written out: a value a shell would have to expand is left out,
- * and so is NODE_OPTIONS, which would reach the engine's own process too.
+ * Only what is written out, as `assign` reads it.
  */
 export function scriptEnvironment(
 	scripts: Readonly<Record<string, unknown>>,
@@ -114,21 +128,22 @@ export function scriptEnvironment(
 		const script = scripts[name];
 		if (typeof script !== "string" || seen.has(name)) return undefined;
 		seen.add(name);
+		// What `export` has set so far: for the commands after it and the
+		// scripts they call, and not for the script that called this one.
+		const exported = { ...inherited };
 		for (const command of script.split(/&&|\|\||[;|]/)) {
 			const words = parseArgsStringToArgv(command);
-			const env = { ...inherited };
+			const env = { ...exported };
 			let first = 0;
 			for (; first < words.length; first++) {
 				const word = words[first] ?? "";
-				const [, key, value] = ASSIGNMENT.exec(word) ?? [];
-				if (key !== undefined && value !== undefined) {
-					if (key !== "NODE_OPTIONS" && !/[$`]/.test(value)) {
-						// The parser keeps the quotes of a value quoted after its `=`.
-						env[key] = value.replace(/^(["'])(.*)\1$/s, "$2");
-					}
-				} else if (!SETS_VARIABLES.has(word)) break;
+				if (!assign(env, word) && !SETS_VARIABLES.has(word)) break;
 			}
 			const [program = "", ...rest] = words.slice(first);
+			if (program === "export") {
+				for (const word of rest) assign(exported, word);
+				continue;
+			}
 			if (PACKAGE_MANAGERS.has(program)) {
 				const called = rest.find(
 					(word) => word in scripts && !word.startsWith("-"),
@@ -145,10 +160,16 @@ export function scriptEnvironment(
 	return env !== undefined && Object.keys(env).length > 0 ? env : undefined;
 }
 
-/** `jest`, or a path to it such as `node_modules/.bin/jest`. */
+/**
+ * `jest`, or a path to its own file: `node_modules/.bin/jest`,
+ * `node_modules/jest/bin/jest.js`. A path that only ends in the name is a
+ * directory another command was given: `rimraf coverage/vitest` read as the
+ * runner, and the variables of the command after it were lost.
+ */
 function runsTool(word: string, tool: RunnerKind): boolean {
 	return (
-		word === tool || new RegExp(`[\\\\/]${tool}(?:\\.[cm]?js)?$`).test(word)
+		word === tool ||
+		new RegExp(`[\\\\/](?:\\.bin[\\\\/]${tool}|${tool}\\.[cm]?js)$`).test(word)
 	);
 }
 
