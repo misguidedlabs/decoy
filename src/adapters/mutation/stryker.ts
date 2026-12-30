@@ -26,6 +26,7 @@ import type {
 } from "../../core/check/backend.js";
 import type { RunnerKind } from "../../core/check/runner.js";
 import type { FailingTest } from "../../core/errors.js";
+import { isFailingHeader, OutputLog, withoutColor } from "./output-log.js";
 import type {
 	HostMessage,
 	HostRequest,
@@ -34,6 +35,7 @@ import type {
 	RawTestedMutant,
 } from "./protocol.js";
 import { EXCLUDED_MUTATORS } from "./protocol.js";
+import { withoutSandbox } from "./sandbox-path.js";
 
 /**
  * Stryker still plans a mutant of an excluded mutator, as Ignored. Leaving a
@@ -60,7 +62,6 @@ export interface StrykerBackendOptions {
 	env?: Record<string, string>;
 }
 
-const OUTPUT_LINES = 200;
 const KILL_WAIT_MS = 5_000;
 /**
  * The log naming failing tests reaches us over a pipe, the result over IPC,
@@ -169,31 +170,14 @@ export function toBaselineTest(
 	};
 }
 
-// Built from the code, since a literal escape in a regex reads as a typo.
-const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
-
 /**
  * The failing tests Stryker logs under "One or more tests failed in the
  * initial test run:": a tab and the test's name, then two tabs and its
  * message. Its error says only that tests failed.
  */
-/**
- * A path inside the copy the tests ran in, up to and including the sandbox
- * directory. What follows it is the file's path in the project.
- */
-const SANDBOX_PREFIX =
-	/(?:[A-Za-z]:)?[^\s'"`]*?[\\/]\.decoy[\\/]check-tmp[\\/][^\\/\s]+[\\/]sandbox-[^\\/\s]+[\\/]/g;
-
-/** Names files where they are in the project, not inside the copy. */
-export function withoutSandbox(text: string): string {
-	return text.replace(SANDBOX_PREFIX, "");
-}
-
 export function parseFailingTests(output: string): FailingTest[] {
-	const lines = withoutSandbox(output.replace(ANSI, "")).split(/\r?\n/);
-	const start = lines.findIndex((line) =>
-		/tests failed in the initial test run:\s*$/i.test(line),
-	);
+	const lines = withoutSandbox(withoutColor(output)).split(/\r?\n/);
+	const start = lines.findIndex(isFailingHeader);
 	if (start === -1) return [];
 	const tests: FailingTest[] = [];
 	for (const line of lines.slice(start + 1)) {
@@ -420,12 +404,8 @@ function startRun(
 	options: StrykerBackendOptions,
 ): BackendRun {
 	const channel = new Channel<BackendEvent>();
-	const output: string[] = [];
-	const remember = (chunk: Uint8Array): void => {
-		output.push(...new TextDecoder().decode(chunk).split(/\r?\n/));
-		if (output.length > OUTPUT_LINES)
-			output.splice(0, output.length - OUTPUT_LINES);
-	};
+	const output = new OutputLog();
+	const streams = [output.stream(), output.stream()] as const;
 
 	const root = path.join(request.cwd, CHECK_TMP);
 	const roots = projectRoots(request.cwd);
@@ -506,7 +486,10 @@ function startRun(
 			[],
 			{
 				cwd: request.cwd,
-				env: { ...hostEnvironment(process.env, root), ...options.env },
+				env: {
+					...hostEnvironment({ ...process.env, ...request.runner.env }, root),
+					...options.env,
+				},
 				execArgv: options.execArgv ?? [],
 				stdio: ["ignore", "pipe", "pipe", "ipc"],
 				// A process group of its own on POSIX, so one signal ends Stryker's
@@ -517,8 +500,8 @@ function startRun(
 		);
 		child = spawned;
 		// Always drained: a full pipe would block Stryker.
-		spawned.stdout?.on("data", remember);
-		spawned.stderr?.on("data", remember);
+		spawned.stdout?.on("data", streams[0].write);
+		spawned.stderr?.on("data", streams[1].write);
 
 		const dropped = new Set<string>();
 		let terminal: HostMessage | undefined;
@@ -567,7 +550,7 @@ function startRun(
 			channel.push({
 				kind: "error",
 				message: error.message,
-				output: output.join("\n"),
+				output: output.text(),
 			});
 			channel.close();
 		});
@@ -576,7 +559,8 @@ function startRun(
 		function report(): void {
 			if (reported || stopping) return;
 			reported = true;
-			const text = withoutSandbox(output.join("\n").trim());
+			for (const stream of streams) stream.end();
+			const text = withoutSandbox(output.text().trim());
 			if (terminal?.kind === "baseline-failed") {
 				channel.push({
 					kind: "baseline-failed",

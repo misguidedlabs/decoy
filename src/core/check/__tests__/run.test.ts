@@ -354,6 +354,46 @@ describe("runCheck", () => {
 		expect(result.runner.kind).toBe("jest");
 	});
 
+	it("runs the tests with the variables the test script sets for that runner", async () => {
+		const { backend, state } = fakeBackend([
+			baseline,
+			{ kind: "plan", mutants: [], coverageMeasured: true },
+			{ kind: "finished" },
+		]);
+
+		await runCheck(
+			"/repo",
+			{ ...options, runner: { kind: "jest" } },
+			deps(backend, {
+				detectRunner: async () => ({
+					kind: "vitest",
+					nodeArgs: [],
+					env: { vitest: { MODE: "unit" }, jest: { TZ: "UTC" } },
+				}),
+			}),
+		);
+
+		expect(state.request?.runner).toEqual({
+			kind: "jest",
+			env: { TZ: "UTC" },
+		});
+	});
+
+	// ufo on Vitest 0.34 and 1.5: a stack trace from inside the engine.
+	it("refuses a Vitest the engine cannot run, before starting it", async () => {
+		const { backend, state } = fakeBackend([baseline]);
+
+		const error = await runCheck(
+			"/repo",
+			options,
+			deps(backend, { vitestVersion: async () => "1.5.0" }),
+		).catch((caught: unknown) => caught);
+
+		expect(error).toBeInstanceOf(CheckRunnerError);
+		expect((error as CheckRunnerError).message).toContain("Vitest 1.5.0");
+		expect(state.request).toBeUndefined();
+	});
+
 	it("runs the runner it was given over the one it finds", async () => {
 		const { backend, state } = fakeBackend([
 			baseline,

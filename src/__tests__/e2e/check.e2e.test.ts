@@ -183,4 +183,32 @@ describe.each([
 		// integration tests' hosts running beside this one do not count.
 		expect(await hostsStillRunning()).toEqual([]);
 	}, 120_000);
+
+	// A coding agent reads stdout, and a failing baseline left it empty.
+	it("says on stdout why it could not finish, with --json", async () => {
+		const test = path.join(cwd, "src", "discount.test.ts");
+		const passing = readFileSync(test, "utf8");
+		writeFileSync(
+			test,
+			passing.replace(
+				"qualifiesForDiscount(50)).toBe(false)",
+				"qualifiesForDiscount(50)).toBe(true)",
+			),
+		);
+
+		const { exitCode, stdout, stderr } = await decoy(cwd, "check", "--json");
+		writeFileSync(test, passing);
+
+		expect(exitCode).toBe(1);
+		expect(stderr).toContain("[BASELINE_FAILED]");
+		expect(JSON.parse(stdout)).toMatchObject({
+			status: "failed",
+			error: {
+				code: "BASELINE_FAILED",
+				failingTests: [
+					{ name: expect.stringContaining("rejects a small order") },
+				],
+			},
+		});
+	}, 60_000);
 });

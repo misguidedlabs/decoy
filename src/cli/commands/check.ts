@@ -8,8 +8,12 @@ import {
 	runCheck,
 } from "../../core/check/run.js";
 import { requestedRunner } from "../../core/check/runner.js";
-import { CliUsageError } from "../../core/errors.js";
-import { renderCheck, renderCheckJson } from "../render/check.js";
+import { CliUsageError, DecoyError } from "../../core/errors.js";
+import {
+	renderCheck,
+	renderCheckErrorJson,
+	renderCheckJson,
+} from "../render/check.js";
 import { errorLines } from "../render/writer.js";
 import { getPrinter } from "../visuals/printer.js";
 
@@ -55,9 +59,33 @@ export function hasFindings(result: CheckResult): boolean {
 	);
 }
 
+/**
+ * With --json, a check that could not finish says why on stdout too: a caller
+ * reading only that got nothing at all. The error still reaches stderr and
+ * the exit code the usual way.
+ */
 export async function registerCheckAction(
 	opts: CheckActionOptions = {},
 	backend: MutationBackend = createStrykerBackend(),
+): Promise<void> {
+	try {
+		await check(opts, backend);
+	} catch (error) {
+		if (opts.json === true && error instanceof DecoyError) {
+			renderCheckErrorJson(error);
+			// The CLI exits as soon as this is thrown, and a pipe on macOS is
+			// written to asynchronously: wait until it has it all.
+			await new Promise<void>((resolve) => {
+				process.stdout.write("", () => resolve());
+			});
+		}
+		throw error;
+	}
+}
+
+async function check(
+	opts: CheckActionOptions,
+	backend: MutationBackend,
 ): Promise<void> {
 	const maxMutants = parseMaxMutants(opts.maxMutants);
 	const budgetMs = parseBudget(opts.budget);
