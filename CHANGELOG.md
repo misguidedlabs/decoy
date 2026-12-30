@@ -9,6 +9,8 @@ Versions here are the `@msgd/decoy` package. Git tags are `decoy@x.y.z`.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
 Found by running `decoy check` on merged pull requests of cron-parser, ufo and
 zod.
 
@@ -78,5 +80,6 @@ changes ship in minor releases and are recorded here.
 - **The task runner**: `build`, `run`, `doctor`, `insight` and `env`, with a
   local content cache, configured by `decoy.config.ts`.
 
-[Unreleased]: https://github.com/misguidedlabs/decoy/compare/decoy@0.1.0...HEAD
+[Unreleased]: https://github.com/misguidedlabs/decoy/compare/decoy@0.1.1...HEAD
+[0.1.1]: https://github.com/misguidedlabs/decoy/compare/decoy@0.1.0...decoy@0.1.1
 [0.1.0]: https://github.com/misguidedlabs/decoy/releases/tag/decoy@0.1.0
